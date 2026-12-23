@@ -21,8 +21,67 @@ input,select{border:1px solid var(--line);background:var(--card);border-radius:1
 .wrap{max-width:1100px;margin:auto;padding:0 14px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+
+<style>
+/* living background: glowing colour clouds and drifting snacks */
+body{background:transparent}
+html{background:#fff1dc}
+@media (prefers-color-scheme:dark){html:not([data-theme=light]){background:#160716}}
+html[data-theme=dark]{background:#160716}
+#sky{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+#sky b{position:absolute;width:80vmax;height:80vmax;border-radius:50%;opacity:.75;}
+#sky b:nth-of-type(1){left:-35vmax;top:-20vmax;background:radial-gradient(closest-side,#ff9f1c,transparent)}
+#sky b:nth-of-type(2){right:-40vmax;top:15vh;background:radial-gradient(closest-side,#ff2e7e,transparent);animation-delay:-5s}
+#sky b:nth-of-type(3){left:-10vmax;bottom:-40vmax;background:radial-gradient(closest-side,#7b3ff2,transparent);animation-delay:-9s}
+#sky span{position:absolute;bottom:-60px;opacity:.55;animation:rise linear infinite}
+@keyframes drift{to{transform:translate(14vmax,10vmax) scale(1.2)}}
+@keyframes rise{to{transform:translateY(calc(-100vh - 120px)) rotate(360deg)}}
+.why div,.about,.box,.p{box-shadow:0 8px 24px #0003}
+#shop>h2{width:fit-content;background:var(--card);border-radius:10px;padding:2px 10px}
+footer{color:#fff}
+</style>
+<style>
+header{background:linear-gradient(110deg,#8f0f33,#e4572e,#ff9f1c,#d61f69,#5b1a8e,#8f0f33);background-size:400% 100%;animation:flow 12s linear infinite alternate;border-radius:0 0 20px 20px;box-shadow:0 6px 22px #d61f6955;overflow:hidden}
+@keyframes flow{to{background-position:100% 0}}
+header .wrap{flex-wrap:wrap;gap:8px}
+header .brand{animation:slideIn .8s ease-out both}
+@keyframes slideIn{from{opacity:0;transform:translateX(-30px)}}
+header .brand img{animation:swing 3.5s ease-in-out infinite;transform-origin:50% 10%}
+@keyframes swing{0%,60%,100%{transform:rotate(0)}68%{transform:rotate(14deg)}76%{transform:rotate(-10deg)}84%{transform:rotate(6deg)}92%{transform:rotate(-3deg)}}
+header h1{font-size:22px;background:linear-gradient(100deg,#fff 40%,#ffe27a 50%,#fff 60%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 3.5s linear infinite}
+header h1 small{color:#fff}
+@keyframes shine{from{background-position:100% 0}to{background-position:-50% 0}}
+#themeBtn,#adminBtn{padding:8px 10px;border-radius:99px;font-size:13px;white-space:nowrap}
+.ticker{overflow:hidden;background:#0003;font-weight:800;font-size:12px;white-space:nowrap}
+.ticker div{display:inline-flex;animation:tick 22s linear infinite}
+.ticker span{padding:5px 16px}
+@keyframes tick{to{transform:translateX(-50%)}}
+</style>
+<style>
+/* floating bottom menu */
+nav{left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));max-width:520px;margin:auto;border:1px solid var(--line);border-radius:22px;padding:4px;box-shadow:0 8px 24px #0004}
+nav button,nav a{border-radius:16px}
+nav button:active,nav a:active{background:var(--line)}
+body{padding-bottom:88px}
+</style>
+<style>
+/* cards rise in as you scroll, then a light sweeps across them */
+.p.wait{opacity:0}
+.p.in{animation:rise3d .7s cubic-bezier(.2,.8,.25,1.25) backwards}
+@keyframes rise3d{from{opacity:0;transform:perspective(700px) translateY(50px) rotateX(25deg) scale(.88)}}
+.p.in .pic{position:relative}
+.p.in .pic::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,#ffffffcc 50%,transparent 65%);transform:translateX(-110%);animation:sweep 1s .45s ease-out}
+@keyframes sweep{to{transform:translateX(110%)}}
+.pic img{transition:transform .35s}
+.p:hover .pic img,.p:active .pic img{transform:scale(1.12) rotate(-3deg)}
+.chips button.in i{animation:popin .55s cubic-bezier(.2,.8,.25,1.5) backwards}
+@keyframes popin{from{transform:scale(0) rotate(-90deg)}}
+.slide .art{animation:hover3d 3s ease-in-out infinite alternate}
+@keyframes hover3d{to{transform:translateY(-10px) scale(1.06)}}
+</style>
 </head>
 <body>
+<div id="sky" aria-hidden="true"><b></b><b></b><b></b></div>
 <style>
 header{position:sticky;top:0;z-index:5;background:linear-gradient(100deg,#8f0f33,#e4572e);color:#fff;box-shadow:0 3px 12px #0003}
 header .wrap{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}
@@ -33,18 +92,23 @@ header h1{font-size:23px}header small{display:block;font:600 11px "Nunito Sans",
 </style>
 <header><div class="wrap">
 <div class="brand"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTAyNCIgaGVpZ2h0PSIxMDI0Ij4KPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjOGYwZjMzIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZTQ1NzJlIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+CjxyZWN0IHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiByeD0iMjgiIGZpbGw9InVybCgjZykiLz4KPHBhdGggZD0iTTQ0IDQ0VjM2YTE2IDE2IDAgMCAxIDMyIDB2OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8cGF0aCBkPSJNMjcgNDNoNjZsLTYgNTRhOSA5IDAgMCAxLTkgOEg0MmE5IDkgMCAwIDEtOS04eiIgZmlsbD0iI2ZmZiIvPgo8Y2lyY2xlIGN4PSI2MCIgY3k9IjczIiByPSIyMyIgZmlsbD0iI2ZmYzIzMyIvPgo8cGF0aCBkPSJNNjkgNjRjLTMtNS0xNy02LTE3IDIgMCA5IDE3IDUgMTcgMTQgMCA5LTE1IDgtMTkgMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOGYwZjMzIiBzdHJva2Utd2lkdGg9IjYuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+Cjwvc3ZnPgo=" alt="Sujay Agency logo"><h1>Sujay Agency<small>Snacks Shop · Owner: Subash</small></h1></div>
-<button id="themeBtn" title="Change background">🌓 Auto</button>
+<button id="themeBtn" title="Change background">🌓</button>
 <input id="q" type="search" placeholder="Search rusk, chips…" aria-label="Search products">
 <button id="adminBtn">⚙ Admin</button>
-</div></header>
+</div>
+<div class="ticker" aria-label="Open 10 AM to 10 PM. Call 96007 05109"><div aria-hidden="true"><span>🕙 Open 10 AM to 10 PM</span><span>🛒 Order online</span><span>📞 96007 05109</span><span>🍘 Crunchy rusk</span><span>🥔 Potato chips</span><span>🎁 Combo packs</span><span>🕙 Open 10 AM to 10 PM</span><span>🛒 Order online</span><span>📞 96007 05109</span><span>🍘 Crunchy rusk</span><span>🥔 Potato chips</span><span>🎁 Combo packs</span></div></div></header>
 
 <main class="wrap" id="shop">
 <style>
 .hero{margin:14px 0;border-radius:18px;padding:22px;background:linear-gradient(120deg,#ffc233,#ff8a3d);color:#2b1a12;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .hero h2{font-size:clamp(24px,5vw,38px)}.hero p{margin:4px 0 0}.hero .btn{background:#2b1a12;color:#fff}
-.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px}
-.chips button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:99px;white-space:nowrap}
-.chips button[aria-pressed=true]{background:var(--brand);color:#fff;border-color:var(--brand)}
+.chips{display:flex;gap:14px;overflow-x:auto;padding:4px 0 12px}
+.chips button{flex:none;background:none;color:var(--ink);padding:0;width:72px;font-size:12px}
+.chips i{display:grid;place-items:center;width:66px;height:66px;margin:0 auto 4px;border-radius:50%;background:var(--card);border:2px solid var(--line);font-style:normal;font-size:30px;overflow:hidden}
+.chips i img{width:100%;height:100%;object-fit:cover;background:#fff}
+.chips button[aria-pressed=true] i{border-color:var(--brand);box-shadow:0 0 0 3px #b3163f44}
+.tag{position:absolute;top:8px;left:8px;z-index:1;background:var(--brand);color:#fff;font-size:11px;font-weight:800;border-radius:99px;padding:3px 9px}
+.p{position:relative}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;padding-bottom:30px}
 .p{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:6px;transition:.2s}
 .p:hover{transform:translateY(-3px);box-shadow:0 8px 20px #0002}
@@ -63,12 +127,62 @@ header h1{font-size:23px}header small{display:block;font:600 11px "Nunito Sans",
 .bump{animation:bump .5s}
 @keyframes bump{30%{transform:scale(1.3)}60%{transform:scale(.9)}}
 </style>
-<div class="hero"><div><h2>Crunchy snacks, fresh stock!</h2><p>Order on WhatsApp or call <b>96007 05109</b></p></div>
-<a class="btn" href="https://wa.me/919600705109" target="_blank" rel="noopener">💬 WhatsApp us</a></div>
+<style>
+.slider{position:relative;margin:14px 0 4px}
+#slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:18px}
+.slide{flex:0 0 100%;min-width:0;scroll-snap-align:start;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:20px;min-height:190px;color:#2b1a12;background:linear-gradient(120deg,#ffc233,#ff8a3d)}
+.slide:nth-child(2){background:linear-gradient(120deg,#c9f08a,#4fbf7b)}
+.slide:nth-child(3){background:linear-gradient(120deg,#8f0f33,#e4572e);color:#fff}
+.slide h2{font-size:clamp(22px,5vw,36px)}.slide p{margin:4px 0 10px}.slide .btn{background:#2b1a12;color:#fff}
+.slide .art{display:flex;flex:none}.slide .art img{width:clamp(84px,24vw,170px);height:clamp(110px,28vw,180px);object-fit:contain;background:#fff;border-radius:14px;padding:4px;box-shadow:0 8px 18px #0003;transform:rotate(4deg)}
+.slide .art img+img{margin-left:-46px;transform:rotate(10deg)}
+#dots{display:flex;justify-content:center;gap:6px;padding:8px}#dots button{width:8px;height:8px;padding:0;border-radius:99px;background:var(--line)}#dots button[aria-current=true]{width:22px;background:var(--brand)}
+</style>
+<div class="slider">
+<div id="slides">
+<div class="slide"><div><h2>Tea-time rusk</h2><p>Crunchy rusk for your chai</p><button class="btn" data-cat="Rusk">Shop rusk</button></div><div class="art" data-img="img/rusk.jpg"></div></div>
+<div class="slide"><div><h2>Chips break!</h2><p>Cream &amp; Onion or Tomato Ketchup</p><button class="btn" data-cat="Chips">Shop chips</button></div><div class="art" data-img="img/cream-onion.jpg,img/tomato.jpg"></div></div>
+<div class="slide"><div><h2>Easy ordering</h2><p>Order here or call 96007 05109</p><a class="btn" href="https://wa.me/919600705109" target="_blank" rel="noopener">💬 WhatsApp us</a></div><div class="art" data-img="img/milk-rusk.jpg"></div></div>
+</div><div id="dots"></div></div>
 <p id="note" hidden><b>Live prices could not load. Please call 96007 05109 to confirm price and stock.</b></p>
 <div class="chips" id="chips"></div>
 <div class="grid" id="grid"></div>
-<footer style="text-align:center;color:var(--mute);padding:0 0 20px"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTAyNCIgaGVpZ2h0PSIxMDI0Ij4KPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjOGYwZjMzIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZTQ1NzJlIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+CjxyZWN0IHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiByeD0iMjgiIGZpbGw9InVybCgjZykiLz4KPHBhdGggZD0iTTQ0IDQ0VjM2YTE2IDE2IDAgMCAxIDMyIDB2OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8cGF0aCBkPSJNMjcgNDNoNjZsLTYgNTRhOSA5IDAgMCAxLTkgOEg0MmE5IDkgMCAwIDEtOS04eiIgZmlsbD0iI2ZmZiIvPgo8Y2lyY2xlIGN4PSI2MCIgY3k9IjczIiByPSIyMyIgZmlsbD0iI2ZmYzIzMyIvPgo8cGF0aCBkPSJNNjkgNjRjLTMtNS0xNy02LTE3IDIgMCA5IDE3IDUgMTcgMTQgMCA5LTE1IDgtMTkgMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOGYwZjMzIiBzdHJva2Utd2lkdGg9IjYuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+Cjwvc3ZnPgo=" alt="" width="40"><br><b>Sujay Agency</b><br>Owner: Subash · 96007 05109</footer>
+<style>
+.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.why div,.about{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;text-align:center}
+.why i{font-style:normal;font-size:28px;display:block}.why span{color:var(--mute);font-size:13px;display:block}
+.about{margin:18px 0}.about p{margin:6px 0;white-space:pre-line}.about .btn{margin:6px 4px 0}
+</style>
+<h2 style="margin:6px 0 10px">Why order with us</h2>
+<div class="why">
+<div><i>📦</i><b>Live stock</b><span>See what is available before you order</span></div>
+<div><i>🏷️</i><b>Clear prices</b><span>Every price shown on the product</span></div>
+<div><i>🛒</i><b>Easy ordering</b><span>Add to cart and place your order</span></div>
+<div><i>📞</i><b>Direct contact</b><span>Call or message the shop</span></div>
+</div>
+<style>
+.foot{margin:24px -14px 0;color:#fff;text-align:center;background:linear-gradient(160deg,#2b0a2e,#8f0f33 60%,#d9481f);border-radius:28px 28px 0 0;overflow:hidden;box-shadow:0 -6px 22px #0003}
+.foot .strip{height:6px;background:linear-gradient(90deg,#ffc233,#ff2e7e,#7b3ff2,#ffc233);background-size:200% 100%;animation:run 4s linear infinite}
+@keyframes run{to{background-position:200% 0}}
+.foot .in{padding:22px 16px 26px}.foot img{width:60px;border-radius:16px;box-shadow:0 0 0 3px #fff4}
+.foot h2{margin-top:8px;font-size:26px}.foot p{margin:4px 0;opacity:.9}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:16px 0}
+.cols>div{background:#ffffff1a;border:1px solid #ffffff2e;border-radius:14px;padding:12px}
+.cols h3{font-size:15px;color:#ffd666;margin-bottom:4px}
+.foot .links button{background:#ffffff1f;color:#fff;border-radius:99px;margin:3px;padding:6px 14px;font-size:13px}
+.foot .btn{margin:10px 4px 0;border-radius:99px;transition:transform .2s}.foot .btn:hover{transform:translateY(-3px)}
+.foot .wa{background:#25d366;color:#06301a}
+.foot small{display:block;margin-top:18px;opacity:.75}
+</style>
+<footer class="foot" id="about"><div class="strip"></div><div class="in">
+<img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTAyNCIgaGVpZ2h0PSIxMDI0Ij4KPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjOGYwZjMzIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZTQ1NzJlIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+CjxyZWN0IHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiByeD0iMjgiIGZpbGw9InVybCgjZykiLz4KPHBhdGggZD0iTTQ0IDQ0VjM2YTE2IDE2IDAgMCAxIDMyIDB2OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8cGF0aCBkPSJNMjcgNDNoNjZsLTYgNTRhOSA5IDAgMCAxLTkgOEg0MmE5IDkgMCAwIDEtOS04eiIgZmlsbD0iI2ZmZiIvPgo8Y2lyY2xlIGN4PSI2MCIgY3k9IjczIiByPSIyMyIgZmlsbD0iI2ZmYzIzMyIvPgo8cGF0aCBkPSJNNjkgNjRjLTMtNS0xNy02LTE3IDIgMCA5IDE3IDUgMTcgMTQgMCA5LTE1IDgtMTkgMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOGYwZjMzIiBzdHJva2Utd2lkdGg9IjYuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+Cjwvc3ZnPgo=" alt=""><h2>Sujay Agency</h2><p>A snacks shop run by Subash.</p>
+<div class="cols">
+<div><h3>Contact</h3><p>Owner: Subash</p><p><b>96007 05109</b></p></div>
+<div><h3>Opening hours</h3><div id="shopInfo"></div></div>
+</div>
+<div class="links"><button data-go="Rusk">Rusk</button><button data-go="Chips">Chips</button><button data-go="Combos">Combos</button><button data-go="All">All snacks</button></div>
+<a class="btn" href="tel:+919600705109">📞 Call now</a><a class="btn wa" href="https://wa.me/919600705109" target="_blank" rel="noopener">💬 WhatsApp</a>
+<small>© 2026 Sujay Agency</small></div></footer>
 </main>
 
 <main class="wrap" id="admin" hidden>
@@ -76,7 +190,7 @@ header h1{font-size:23px}header small{display:block;font:600 11px "Nunito Sans",
 #admin{padding-bottom:40px}.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:14px}
 .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
 .form label,.row label{font-size:12px;font-weight:800;color:var(--mute);display:block}
-.row{display:grid;grid-template-columns:52px 1fr 90px 90px auto auto;gap:8px;align-items:end;padding:10px 0;border-bottom:1px solid var(--line)}
+.row{display:grid;grid-template-columns:52px 1fr 80px 80px 115px auto auto;gap:8px;align-items:end;padding:10px 0;border-bottom:1px solid var(--line)}
 .row .pic{width:52px;font-size:26px}.row b{align-self:center}
 .del{background:transparent;color:var(--brand2);border:1px solid var(--brand2)}
 @media(max-width:620px){.row{grid-template-columns:1fr 1fr}.row .pic{grid-column:1}.row b{grid-column:2}}
@@ -88,9 +202,16 @@ header h1{font-size:23px}header small{display:block;font:600 11px "Nunito Sans",
 <label>Category<input id="nCat" required maxlength="30" placeholder="Chips, Rusk, Sweets"></label>
 <label>Price ₹<input id="nPrice" type="number" min="0" step="0.5" required></label>
 <label>Quantity<input id="nQty" type="number" min="0" step="1" required></label>
+<label>Label<select id="nTag"><option value="">No label</option><option value="New">New</option><option value="Best seller">Best seller</option><option value="Offer">Offer</option><option value="10% off">10% off</option><option value="Combo">Combo</option></select></label>
 <label>Photo (optional)<input id="nImg" type="file" accept="image/*"></label>
 <div style="align-self:end"><button>Add product</button></div>
 </form></div>
+<div class="box"><h2>🎁 Make a combo pack</h2><p>A combo has its own stock. Selling it does not reduce the single items.</p>
+<form id="combo" class="form">
+<label>First item<select id="c1" required></select></label><label>Second item<select id="c2" required></select></label>
+<label>Combo price ₹<input id="cbPrice" type="number" min="0" step="0.5" required></label>
+<label>Packs ready<input id="cbQty" type="number" min="0" step="1" required></label>
+<div style="align-self:end"><button>Create combo</button></div></form></div>
 <div class="box"><h2>📦 Price &amp; quantity</h2><div id="rows"></div></div>
 </main>
 
@@ -163,15 +284,18 @@ function pic(p){const d=el('div',{className:'pic'});const src=IMAGES[p.img]||p.a
  if(src)d.append(el('img',{src,alt:p.name,loading:'lazy'}));else d.textContent='🍘';return d}
 
 function renderShop(){
- const cats=['All',...new Set(products.map(p=>p.cat))];if(!cats.includes(cat))cat='All';
- $('chips').replaceChildren(...cats.map(c=>{const b=el('button',{textContent:c,onclick:()=>{cat=c;renderShop()}});b.setAttribute('aria-pressed',c===cat);return b}));
+ const icons={All:'🛍️',Chips:'🥔',Rusk:'🍞',Biscuits:'🍪',Mixture:'🥨',Sweets:'🍬',Combos:'🎁'};
+ const cats=[...new Set([...Object.keys(icons),...products.map(p=>p.cat)])];if(!cats.includes(cat))cat='All';
+ $('chips').replaceChildren(...cats.map(c=>{const first=c==='All'?null:products.find(p=>p.cat===c),icon=el('i');
+  if(first)icon.append(pic(first).firstChild||icons[c]||'🍘');else icon.textContent=icons[c]||'🍘';
+  const b=el('button',{onclick:()=>{cat=c;renderShop()}},icon,c);b.setAttribute('aria-pressed',c===cat);return b}));
  const q=$('q').value.trim().toLowerCase();
  const list=products.filter(p=>(cat==='All'||p.cat===cat)&&(p.name+' '+p.cat).toLowerCase().includes(q));
- $('grid').replaceChildren(...list.map(p=>el('article',{className:'p'},pic(p),el('h3',{textContent:p.name}),
+ $('grid').replaceChildren(...list.map(p=>el('article',{className:'p'},...(p.tag?[el('span',{className:'tag',textContent:p.tag})]:[]),pic(p),el('h3',{textContent:p.name}),
   el('div',{className:'price',textContent:'₹'+p.price}),
   el('div',{className:'stock'+(p.qty<=5?' low':''),textContent:p.qty<=0?'Out of stock':p.qty<=5?'Only '+p.qty+' left':'In stock: '+p.qty}),
   buyBox(p))));
- if(!list.length)$('grid').append(el('p',{textContent:'No products found.'}));
+ if(!list.length)$('grid').append(el('p',{textContent:products.some(p=>cat==='All'||p.cat===cat)?'No products found.':cat+' are coming soon.'}));
 }
 const want={};
 function buyBox(p){
@@ -215,26 +339,45 @@ function renderCart(){
 
 /* Admin rows are kept and patched, so live updates never wipe what is being typed */
 const rows=new Map();
+function comboChoices(){
+ const singles=products.filter(p=>p.cat!=='Combos'),key=singles.map(p=>p.id+p.name).join();
+ if($('c1').dataset.key===key)return;$('c1').dataset.key=key;
+ for(const id of ['c1','c2']){const old=$(id).value;$(id).replaceChildren(el('option',{value:'',textContent:'Choose'}),...singles.map(p=>el('option',{value:p.id,textContent:p.name})));$(id).value=find(old)?old:''}
+}
+/* one picture showing both items of a combo */
+async function comboPhoto(a,b){
+ const c=el('canvas',{width:320,height:320}),x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,320,320);
+ for(const [i,p] of [a,b].entries()){const img=pic(p).firstChild;if(!img?.src)continue;const im=new Image();im.src=img.src;
+  try{await im.decode()}catch(e){continue}const k=Math.min(160/im.width,300/im.height);x.drawImage(im,i*160+(160-im.width*k)/2,(320-im.height*k)/2,im.width*k,im.height*k)}
+ return c.toDataURL('image/jpeg',.7)}
+$('combo').onsubmit=async e=>{e.preventDefault();const a=find($('c1').value),b=find($('c2').value);
+ if(!a||!b||a.id===b.id)return toast('Choose two different items');
+ const btn=e.target.querySelector('button');btn.disabled=true;
+ try{const short=p=>p.name.replace(/^Maxvita /,'');
+  await db.doc('products/c'+Date.now()).set({name:(short(a)+' + '+short(b)).slice(0,60),cat:'Combos',price:Number($('cbPrice').value),qty:Math.floor(Number($('cbQty').value)),tag:'Combo',asset:await comboPhoto(a,b)});
+  e.target.reset();toast('Combo added ✔')}catch(err){toast('Could not add the combo')}btn.disabled=false};
 function renderAdmin(){
  for(const [id,r] of rows)if(!find(id)){r.node.remove();rows.delete(id)}
  for(const p of products){
   let r=rows.get(p.id);
   if(!r){
    const price=el('input',{type:'number',min:0,step:0.5}),qty=el('input',{type:'number',min:0,step:1}),name=el('b');
-   const mark=()=>r.dirty=true;price.oninput=qty.oninput=mark;
+   const tag=el('select');for(const v of ['','New','Best seller','Offer','10% off','Combo'])tag.append(el('option',{value:v,textContent:v||'No label'}));
+   const mark=()=>r.dirty=true;price.oninput=qty.oninput=tag.onchange=mark;
    const save=el('button',{textContent:'Save',onclick:async()=>{
     const pr=Number(price.value),qt=Number(qty.value);
     if(price.value===''||qty.value===''||pr<0||qt<0||!Number.isInteger(qt))return toast('Enter a correct price and quantity');
     const {id:_,...data}=find(p.id);
-    try{await db.doc('products/'+p.id).set({...data,price:pr,qty:qt});r.dirty=false;toast('Saved ✔')}catch(e){toast('Could not save')}}});
+    try{await db.doc('products/'+p.id).set({...data,price:pr,qty:qt,tag:tag.value});r.dirty=false;toast('Saved ✔')}catch(e){toast('Could not save')}}});
    let armed;const del=el('button',{className:'del',textContent:'Delete',onclick:async()=>{
     if(!armed){del.textContent='Tap again';armed=setTimeout(()=>{armed=0;del.textContent='Delete'},3000);return}
     try{await db.doc('products/'+p.id).delete();toast('Deleted')}catch(e){toast('Could not delete')}}});
-   r={node:el('div',{className:'row'},pic(p),name,el('label',{},'Price ₹',price),el('label',{},'Quantity',qty),save,del),price,qty,name};
+   r={node:el('div',{className:'row'},pic(p),name,el('label',{},'Price ₹',price),el('label',{},'Quantity',qty),el('label',{},'Label',tag),save,del),price,qty,tag,name};
    rows.set(p.id,r);$('rows').append(r.node)}
   r.name.textContent=p.name;
-  if(!r.dirty){r.price.value=p.price;r.qty.value=p.qty}
+  if(!r.dirty){r.price.value=p.price;r.qty.value=p.qty;r.tag.value=p.tag||''}
  }
+ comboChoices();
 }
 function render(){renderShop();renderCart();if(isAdmin)renderAdmin()}
 
@@ -242,7 +385,7 @@ async function shrink(file){const b=await createImageBitmap(file),s=Math.min(1,3
  const c=el('canvas',{width:b.width*s,height:b.height*s}),x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);
  return new Promise(r=>c.toBlob(r,'image/jpeg',.7))}
 $('add').onsubmit=async e=>{e.preventDefault();const btn=e.target.querySelector('button');btn.disabled=true;
- try{const data={name:$('nName').value.trim(),cat:$('nCat').value.trim(),price:Number($('nPrice').value),qty:Math.floor(Number($('nQty').value))};
+ try{const data={name:$('nName').value.trim(),cat:$('nCat').value.trim(),price:Number($('nPrice').value),qty:Math.floor(Number($('nQty').value)),tag:$('nTag').value};
   const f=$('nImg').files[0];if(f){if(!assets)throw 0;data.asset=(await assets.upload(await shrink(f))).id}
   await db.doc('products/p'+Date.now()).set(data);e.target.reset();toast('Product added ✔')}
  catch(err){toast('Could not add the product. Try again.')}btn.disabled=false};
@@ -251,13 +394,34 @@ const root=document.documentElement,sys=root.getAttribute('data-theme');
 const themes=['auto','light','dark'];let theme='auto';
 try{const t=localStorage.getItem('sujay-theme');if(themes.includes(t))theme=t}catch(e){}
 function applyTheme(){const v=theme==='auto'?sys:theme;v?root.setAttribute('data-theme',v):root.removeAttribute('data-theme');
- $('themeBtn').textContent={auto:'🌓 Auto',light:'☀️ Light',dark:'🌙 Dark'}[theme]}
+ $('themeBtn').textContent={auto:'🌓',light:'☀️',dark:'🌙'}[theme];$('themeBtn').ariaLabel='Background: '+theme}
 applyTheme();
 $('themeBtn').onclick=()=>{theme=themes[(themes.indexOf(theme)+1)%3];try{localStorage.setItem('sujay-theme',theme)}catch(e){}applyTheme()};
 function showShop(){if($('shop').hidden)$('adminBtn').click()}
 $('homeBtn').onclick=()=>{showShop();cat='All';$('q').value='';renderShop();scrollTo({top:0,behavior:'smooth'})};
 $('findBtn').onclick=()=>{showShop();scrollTo(0,0);$('q').focus()};
 $('q').oninput=renderShop;
+/* each product animates once, when it first comes on screen */
+if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+ const shown=new Set(),name=c=>c.querySelector('h3').textContent;
+ const see=new IntersectionObserver(list=>list.filter(e=>e.isIntersecting).forEach((e,i)=>{const c=e.target;see.unobserve(c);shown.add(name(c));
+  c.style.animationDelay=i*90+'ms';c.classList.replace('wait','in')}),{threshold:.15});
+ const watch=()=>{for(const c of $('grid').querySelectorAll('.p:not(.wait):not(.in)'))if(!shown.has(name(c))){c.classList.add('wait');see.observe(c)}};
+ new MutationObserver(watch).observe($('grid'),{childList:true});watch();
+ [...$('chips').children].forEach((b,i)=>{b.classList.add('in');b.firstChild.style.animationDelay=i*70+'ms'});
+}
+for(const b of document.querySelectorAll('.foot [data-go]'))b.onclick=()=>{cat=b.dataset.go;renderShop();$('chips').scrollIntoView({behavior:'smooth'})};
+/* FILL THESE LATER: shop address, opening hours, delivery areas */
+const SHOP={address:'',hours:'10 AM to 10 PM',areas:''};
+for(const [k,label] of [['address','📍 Address'],['hours','🕘 Hours'],['areas','🚚 Delivery areas']])if(SHOP[k])$('shopInfo').append(el('p',{textContent:(k==='hours'?'🕙 ':label+': ')+SHOP[k]}));
+for(const art of document.querySelectorAll('.art'))for(const k of art.dataset.img.split(','))art.append(el('img',{src:IMAGES[k],alt:''}));
+for(const b of document.querySelectorAll('.slide [data-cat]'))b.onclick=()=>{cat=b.dataset.cat;renderShop();$('chips').scrollIntoView({behavior:'smooth'})};
+const slides=$('slides'),current=()=>Math.round(slides.scrollLeft/(slides.clientWidth||1));
+const go=i=>slides.scrollTo({left:i*slides.clientWidth,behavior:'smooth'});
+const dots=[...slides.children].map((_,i)=>el('button',{type:'button',ariaLabel:'Banner '+(i+1),onclick:()=>go(i)}));$('dots').append(...dots);
+const mark=()=>dots.forEach((d,i)=>d.setAttribute('aria-current',i===current()));slides.onscroll=mark;mark();
+let touched=0;slides.onpointerdown=()=>touched=Date.now();
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setInterval(()=>{if(!$('shop').hidden&&Date.now()-touched>8000)go((current()+1)%dots.length)},4000);
 $('cName').oninput=$('cAddr').oninput=renderCart;
 $('cartBtn').onclick=()=>$('cart').showModal();
 $('close').onclick=()=>$('cart').close();
@@ -296,6 +460,7 @@ async function placeOrder(name,phone,address){
    if(n>p.qty)throw new Error(`Only ${p.qty} left of ${p.name}.`);
    items[id]=n;total+=n*p.price;lines.push(`${p.name} x ${n} = ₹${n*p.price}`);updates.push([s.ref,p.qty-n])}
   if(!lines.length)throw new Error('Your cart is empty.');
+  if(lines.length>10)throw new Error('Please order up to 10 different items at a time.');
   for(const [r,qty] of updates)tx.update(r,{qty,lastOrder:ref.id});
   tx.set(ref,{name,phone,address,items,status:'New',created:fs.serverTimestamp()});
   return{no:ref.id.slice(0,6).toUpperCase(),total,text:lines.join('\n')}})}
