@@ -196,7 +196,8 @@ header h1{font-size:23px}header small{display:block;font:600 11px "Nunito Sans",
 .del{background:transparent;color:var(--brand2);border:1px solid var(--brand2)}
 @media(max-width:620px){.row{grid-template-columns:1fr 1fr}.row .pic{grid-column:1}.row b{grid-column:2}}
 </style>
-<div class="box"><h2>🧾 Orders</h2><p id="adminState">Loading orders…</p><div id="orders"></div><button id="logout" class="del">Log out</button></div>
+<div class="box"><h2>🧾 Orders</h2><p id="adminState">Loading orders…</p><div id="orders"></div><button id="logout" class="del" style="margin-top:10px">Log out</button></div>
+<div class="box"><h2>🗂️ Order history</h2><p id="histState"></p><div id="history"></div><button id="clearHist" class="del" style="margin-top:10px" hidden>Clear all history</button></div>
 <div class="box"><h2>➕ Add new product</h2>
 <form id="add" class="form">
 <label>Name<input id="nName" required maxlength="60"></label>
@@ -448,20 +449,34 @@ const say=t=>{$('msg').style.color=t.startsWith('✅')?'var(--ok)':'var(--brand2
 function refresh(){const f=document.activeElement;
  if(f?.classList.contains('qin'))return f.addEventListener('blur',()=>setTimeout(refresh,200),{once:true});
  render();if(isAdmin)showOrders()}
+/* the items and total of an order; closed orders keep what was saved when they were closed */
+function orderSummary(o){
+ if(o.lines)return{lines:o.lines,total:o.total};
+ let total=0;const lines=Object.entries(o.items||{}).map(([id,n])=>{const p=find(id),sum=p?p.price*n:0;total+=sum;return`${p?p.name:id} x ${n} = ₹${sum}`}).join('\n');
+ return{lines,total}}
+/* a button that must be tapped twice */
+function twice(label,work,cls='del'){let armed;const b=el('button',{className:cls,textContent:label});
+ b.onclick=async()=>{if(!armed){b.textContent='Tap again to confirm';armed=setTimeout(()=>{armed=0;b.textContent=label},3000);return}
+  clearTimeout(armed);armed=0;b.disabled=true;try{await work()}catch(e){toast('Could not do that. Try again.')}b.disabled=false;b.textContent=label};
+ return b}
+function orderCard(o,...buttons){const {lines,total}=orderSummary(o),when=o.created?.toDate?.().toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'});
+ return el('div',{style:'border-bottom:1px solid var(--line);padding:10px 0;white-space:pre-line'},
+  el('b',{textContent:`${o.id.slice(0,6).toUpperCase()} · ${o.name} · ${o.phone} · ₹${total} · ${o.status}`}),
+  el('div',{textContent:(when?when+'\n':'')+o.address+'\n'+lines}),el('div',{style:'display:flex;gap:8px;margin-top:6px;white-space:normal'},...buttons))}
 function showOrders(){
- $('adminState').textContent=orders.length?'Newest first. Cancel puts the stock back.':'No orders yet.';
- $('orders').replaceChildren(...orders.map(o=>{let total=0,armed;
-  const items=Object.entries(o.items||{}).map(([id,n])=>{const p=find(id),sum=p?p.price*n:0;total+=sum;return`${p?p.name:id} x ${n} = ₹${sum}`});
-  const cancel=el('button',{className:'del',textContent:'Cancel order'});
-  cancel.onclick=async()=>{if(!armed){armed=true;cancel.textContent='Tap again to cancel';setTimeout(()=>{armed=false;cancel.textContent='Cancel order'},3000);return}
-   try{await cancelOrder(o.id);toast('Order cancelled')}catch(e){toast('Could not cancel')}};
-  return el('div',{style:'border-bottom:1px solid var(--line);padding:8px 0;white-space:pre-line'},el('b',{textContent:`${o.id.slice(0,6).toUpperCase()} · ${o.name} · ${o.phone} · ₹${total} · ${o.status}`}),
-   el('div',{textContent:o.address+'\n'+items.join('\n')}),...(o.status==='Cancelled'?[]:[cancel]))}))}
-const cancelOrder=id=>fs.runTransaction(store,async tx=>{
- const ref=fs.doc(store,'orders',id),o=(await tx.get(ref)).data();if(!o||o.status==='Cancelled')return;
+ const active=orders.filter(o=>o.status==='New'),past=orders.filter(o=>o.status!=='New');
+ $('adminState').textContent=active.length?'Newest first. Cancel puts the stock back.':'No new orders.';
+ $('orders').replaceChildren(...active.map(o=>orderCard(o,
+  twice('Delivered',async()=>{await fs.updateDoc(fs.doc(store,'orders',o.id),{status:'Delivered',...orderSummary(o)});toast('Moved to history')},''),
+  twice('Cancel order',async()=>{await cancelOrder(o.id,orderSummary(o));toast('Cancelled and moved to history')}))));
+ $('histState').textContent=past.length?'Delivered and cancelled orders. Deleting does not change stock.':'No history yet.';
+ $('history').replaceChildren(...past.map(o=>orderCard(o,twice('Delete',async()=>{await fs.deleteDoc(fs.doc(store,'orders',o.id));toast('Deleted from history')}))));
+ $('clearHist').hidden=!past.length}
+const cancelOrder=(id,summary)=>fs.runTransaction(store,async tx=>{
+ const ref=fs.doc(store,'orders',id),o=(await tx.get(ref)).data();if(!o||o.status!=='New')return;
  const snaps=[];for(const pid in o.items)snaps.push([await tx.get(fs.doc(store,'products',pid)),o.items[pid]]);
  for(const [s,n] of snaps)if(s.exists())tx.update(s.ref,{qty:s.data().qty+n});
- tx.update(ref,{status:'Cancelled'})});
+ tx.update(ref,{status:'Cancelled',...summary})});
 async function placeOrder(name,phone,address){
  const ref=fs.doc(fs.collection(store,'orders')),wanted={...cart};
  return fs.runTransaction(store,async tx=>{
@@ -493,6 +508,7 @@ $('adminBtn').onclick=()=>{
 $('loginForm').onsubmit=async e=>{e.preventDefault();$('wrong').hidden=true;
  try{if($('user').value.trim().toLowerCase()!=='subash')throw 0;await fa.signInWithEmailAndPassword(auth,ADMIN_EMAIL,$('pass').value);$('login').close();$('pass').value=''}
  catch(err){$('wrong').hidden=false}};
+$('clearHist').replaceWith(Object.assign(twice('Clear all history',async()=>{for(const o of orders.filter(o=>o.status!=='New'))await fs.deleteDoc(fs.doc(store,'orders',o.id));toast('History cleared')}),{id:'clearHist',hidden:true}));
 $('logout').onclick=async()=>{await fa.signOut(auth);history.replaceState(null,'',location.pathname);location.reload()};
 (async()=>{
  if(!FIREBASE_CONFIG)return;
@@ -511,7 +527,7 @@ $('logout').onclick=async()=>{await fa.signOut(auth);history.replaceState(null,'
   try{ /* first login: put the four starting products into the database */
    if((await fs.getDocs(fs.collection(store,'products'))).empty)for(const {id,...v} of DEFAULTS)await fs.setDoc(fs.doc(store,'products',id),v);
   }catch(e){toast('Database refused. Check the Firestore rules.')}
-  stopOrders=fs.onSnapshot(fs.query(fs.collection(store,'orders'),fs.orderBy('created','desc'),fs.limit(30)),
+  stopOrders=fs.onSnapshot(fs.query(fs.collection(store,'orders'),fs.orderBy('created','desc'),fs.limit(200)),
    s=>{orders=s.docs.map(d=>({...d.data(),id:d.id}));showOrders()},()=>{$('adminState').textContent='Could not load orders.'});
   renderAdmin();toggleAdmin(true)});
 })();
