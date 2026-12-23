@@ -120,6 +120,7 @@ dialog input{margin-top:8px}
 <h3 style="margin-top:10px">Total: ₹<span id="total">0</span></h3>
 <input id="cName" placeholder="Your name" aria-label="Your name">
 <input id="cAddr" placeholder="Delivery address" aria-label="Delivery address">
+<select id="cCity" aria-label="City" style="margin-top:8px"><option value="">Select your city</option><option>Chennai</option><option>Trichy</option><option>Coimbatore</option><option>Madurai</option><option>Salem</option><option>Thanjavur</option><option>Tirunelveli</option><option>Erode</option><option>Vellore</option><option>Other</option></select>
 <input id="cPhone" type="tel" placeholder="Phone number" aria-label="Phone number">
 <p id="msg" role="status" style="color:var(--brand2);font-weight:800" hidden></p>
 <button id="place" style="width:100%;margin-top:10px;background:#137a3f;color:#fff" hidden>Place order</button>
@@ -268,7 +269,7 @@ render();
 const ADMIN_EMAIL='subash@sujayagency.app';
 const DEFAULTS=products.map(p=>({...p}));
 let fs,auth,fa,store,stopOrders,orders=[];
-const say=t=>{$('msg').textContent=t;$('msg').hidden=!t};
+const say=t=>{$('msg').style.color=t.startsWith('✅')?'var(--ok)':'var(--brand2)';$('msg').textContent=t;$('msg').hidden=!t};
 function refresh(){const f=document.activeElement;
  if(f?.classList.contains('qin'))return f.addEventListener('blur',()=>setTimeout(refresh,200),{once:true});
  render();if(isAdmin)showOrders()}
@@ -279,7 +280,7 @@ function showOrders(){
   const cancel=el('button',{className:'del',textContent:'Cancel order'});
   cancel.onclick=async()=>{if(!armed){armed=true;cancel.textContent='Tap again to cancel';setTimeout(()=>{armed=false;cancel.textContent='Cancel order'},3000);return}
    try{await cancelOrder(o.id);toast('Order cancelled')}catch(e){toast('Could not cancel')}};
-  return el('div',{style:'border-bottom:1px solid var(--line);padding:8px 0;white-space:pre-line'},el('b',{textContent:`${o.name} · ${o.phone} · ₹${total} · ${o.status}`}),
+  return el('div',{style:'border-bottom:1px solid var(--line);padding:8px 0;white-space:pre-line'},el('b',{textContent:`${o.id.slice(0,6).toUpperCase()} · ${o.name} · ${o.phone} · ₹${total} · ${o.status}`}),
    el('div',{textContent:o.address+'\n'+items.join('\n')}),...(o.status==='Cancelled'?[]:[cancel]))}))}
 const cancelOrder=id=>fs.runTransaction(store,async tx=>{
  const ref=fs.doc(store,'orders',id),o=(await tx.get(ref)).data();if(!o||o.status==='Cancelled')return;
@@ -299,8 +300,9 @@ async function placeOrder(name,phone,address){
   tx.set(ref,{name,phone,address,items,status:'New',created:fs.serverTimestamp()});
   return{no:ref.id.slice(0,6).toUpperCase(),total,text:lines.join('\n')}})}
 $('place').onclick=async()=>{
- const name=$('cName').value.trim(),phone=$('cPhone').value.replace(/\D/g,''),address=$('cAddr').value.trim();
- if(!name||phone.length<10||phone.length>12||!address)return say('Enter your name, phone number and address.');
+ const name=$('cName').value.trim(),phone=$('cPhone').value.replace(/\D/g,''),street=$('cAddr').value.trim(),city=$('cCity').value,address=street+', '+city;
+ if(!name||phone.length<10||phone.length>12||!street||!city)return say('Enter your name, address, city and phone number.');
+ if(address.length>200)return say('Please shorten your address.');
  if(!fs)return say('The shop is not connected. Please call 96007 05109.');
  $('place').disabled=true;$('place').textContent='Placing order…';say('');$('done').hidden=true;
  try{const o=await placeOrder(name,phone,address);cart={};renderCart();say(`✅ Order ${o.no} placed. Total ₹${o.total}`);
