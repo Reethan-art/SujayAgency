@@ -89,6 +89,14 @@ body .pic,body .chips i img,body .slide .art img{background:var(--picbg)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .pic img{filter:drop-shadow(0 0 5px #ffffff40)}}
 :root[data-theme=dark] .pic img{filter:drop-shadow(0 0 5px #ffffff40)}
 </style>
+<style>
+body #searchForm{flex:1 1 100%;order:5;display:flex;gap:6px}
+#searchForm button{flex:none;width:42px;padding:8px 0;border-radius:12px}
+#clearSearch{background:#ffffff2b;color:#fff}
+body #q{flex:1 1 0;order:0;width:auto;min-width:0}
+#shop.searching .slider,#shop.searching .chips{display:none}
+#found{width:fit-content;background:var(--card);border-radius:10px;padding:4px 12px;font-weight:800}
+</style>
 </head>
 <body>
 <div id="sky" aria-hidden="true"><b></b><b></b><b></b></div>
@@ -103,7 +111,11 @@ header h1{font-size:23px}header small{display:block;font:600 11px "Nunito Sans",
 <header><div class="wrap">
 <div class="brand"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTAyNCIgaGVpZ2h0PSIxMDI0Ij4KPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjOGYwZjMzIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZTQ1NzJlIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+CjxyZWN0IHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiByeD0iMjgiIGZpbGw9InVybCgjZykiLz4KPHBhdGggZD0iTTQ0IDQ0VjM2YTE2IDE2IDAgMCAxIDMyIDB2OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8cGF0aCBkPSJNMjcgNDNoNjZsLTYgNTRhOSA5IDAgMCAxLTkgOEg0MmE5IDkgMCAwIDEtOS04eiIgZmlsbD0iI2ZmZiIvPgo8Y2lyY2xlIGN4PSI2MCIgY3k9IjczIiByPSIyMyIgZmlsbD0iI2ZmYzIzMyIvPgo8cGF0aCBkPSJNNjkgNjRjLTMtNS0xNy02LTE3IDIgMCA5IDE3IDUgMTcgMTQgMCA5LTE1IDgtMTkgMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOGYwZjMzIiBzdHJva2Utd2lkdGg9IjYuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+Cjwvc3ZnPgo=" alt="Sujay Agency logo"><h1>Sujay Agency<small>Snacks Shop · Owner: Subash</small></h1></div>
 <button id="themeBtn" title="Change background">🌓</button>
-<input id="q" type="search" placeholder="Search rusk, chips…" aria-label="Search products">
+<form id="searchForm" role="search">
+<button id="goSearch" aria-label="Search">🔍</button>
+<button id="clearSearch" type="button" aria-label="Delete search text">✕</button>
+<input id="q" type="text" enterkeyhint="search" autocomplete="off" placeholder="Search snacks…" aria-label="Search products">
+</form>
 <button id="adminBtn">⚙ Admin</button>
 </div>
 <div class="ticker" aria-label="Open 10 AM to 10 PM. Call 96007 05109"><div aria-hidden="true"><span>🕙 Open 10 AM to 10 PM</span><span>🛒 Order online</span><span>📞 96007 05109</span><span>🍘 Crunchy rusk</span><span>🥔 Potato chips</span><span>🎁 Combo packs</span><span>🕙 Open 10 AM to 10 PM</span><span>🛒 Order online</span><span>📞 96007 05109</span><span>🍘 Crunchy rusk</span><span>🥔 Potato chips</span><span>🎁 Combo packs</span></div></div></header>
@@ -156,6 +168,7 @@ header h1{font-size:23px}header small{display:block;font:600 11px "Nunito Sans",
 </div><div id="dots"></div></div>
 <p id="note" hidden><b>Live prices could not load. Please call 96007 05109 to confirm price and stock.</b></p>
 <div class="chips" id="chips"></div>
+<p id="found" role="status" hidden></p>
 <div class="grid" id="grid"></div>
 <style>
 .why{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
@@ -316,7 +329,11 @@ function renderShop(){
   if(first)icon.append(pic(first).firstChild||icons[c]||'🍘');else icon.textContent=icons[c]||'🍘';
   const b=el('button',{onclick:()=>{cat=c;renderShop()}},icon,c);b.setAttribute('aria-pressed',c===cat);return b}));
  const q=$('q').value.trim().toLowerCase();
- const list=products.filter(p=>(cat==='All'||p.cat===cat)&&(p.name+' '+p.cat).toLowerCase().includes(q));
+ const words=q.replace(/[^\p{L}\p{N}\p{M}]+/gu,' ').trim().split(' ').filter(Boolean);
+ const list=words.length?products.filter(p=>{const t=(p.name+' '+p.cat).toLowerCase(),flat=t.replace(/[^\p{L}\p{N}\p{M}]+/gu,'');return words.every(w=>t.includes(w)||flat.includes(w))}):products.filter(p=>cat==='All'||p.cat===cat);
+ /* while searching, hide the banner and categories so results show at the top */
+ $('shop').classList.toggle('searching',!!words.length);
+ $('found').hidden=!words.length;$('found').textContent=list.length+(list.length===1?' result':' results')+' for "'+$('q').value.trim()+'"';
  $('grid').replaceChildren(...list.map(p=>el('article',{className:'p'},...(p.tag?[el('span',{className:'tag',textContent:p.tag})]:[]),pic(p),el('h3',{textContent:p.name}),
   el('div',{className:'price',textContent:'₹'+p.price}),
   el('div',{className:'stock'+(p.qty<=5?' low':''),textContent:p.qty<=0?'Out of stock':p.qty<=5?'Only '+p.qty+' left':'In stock: '+p.qty}),
@@ -426,7 +443,9 @@ $('themeBtn').onclick=()=>{theme=themes[(themes.indexOf(theme)+1)%3];try{localSt
 function showShop(){if($('shop').hidden)$('adminBtn').click()}
 $('homeBtn').onclick=()=>{showShop();cat='All';$('q').value='';renderShop();scrollTo({top:0,behavior:'smooth'})};
 $('findBtn').onclick=()=>{showShop();scrollTo(0,0);$('q').focus()};
-$('q').oninput=renderShop;
+$('q').oninput=()=>{renderShop();scrollTo(0,0)};
+$('searchForm').onsubmit=e=>{e.preventDefault();if($('shop').hidden)$('adminBtn').click();renderShop();scrollTo(0,0);$('q').value.trim()?$('q').blur():$('q').focus()};
+$('clearSearch').onclick=()=>{$('q').value='';renderShop();scrollTo(0,0);$('q').focus()};
 /* scrolling strip: two equal halves, each wider than the screen, at a steady speed */
 const track=document.querySelector('.ticker div'),group=[...track.children].slice(0,track.children.length/2);
 function loopStrip(){
