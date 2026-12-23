@@ -41,20 +41,21 @@ html[data-theme=dark]{background:#160716}
 footer{color:#fff}
 </style>
 <style>
-header{background:linear-gradient(110deg,#8f0f33,#e4572e,#ff9f1c,#d61f69,#5b1a8e,#8f0f33);background-size:400% 100%;animation:flow 12s linear infinite alternate;border-radius:0 0 20px 20px;box-shadow:0 6px 22px #d61f6955;overflow:hidden}
+header{background:linear-gradient(110deg,#8f0f33,#e4572e,#ff9f1c,#d61f69,#5b1a8e,#8f0f33);background-size:400% 100%;animation:flow 18s ease-in-out infinite alternate;border-radius:0 0 20px 20px;box-shadow:0 6px 22px #d61f6955;overflow:hidden}
 @keyframes flow{to{background-position:100% 0}}
 header .wrap{flex-wrap:wrap;gap:8px}
 header .brand{animation:slideIn .8s ease-out both}
 @keyframes slideIn{from{opacity:0;transform:translateX(-30px)}}
 header .brand img{animation:swing 3.5s ease-in-out infinite;transform-origin:50% 10%}
 @keyframes swing{0%,60%,100%{transform:rotate(0)}68%{transform:rotate(14deg)}76%{transform:rotate(-10deg)}84%{transform:rotate(6deg)}92%{transform:rotate(-3deg)}}
-header h1{font-size:22px;background:linear-gradient(100deg,#fff 40%,#ffe27a 50%,#fff 60%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 3.5s linear infinite}
+header h1{font-size:22px;background:linear-gradient(100deg,#fff 40%,#ffe27a 50%,#fff 60%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s ease-in-out infinite}
 header h1 small{color:#fff}
-@keyframes shine{from{background-position:100% 0}to{background-position:-50% 0}}
+@keyframes shine{0%{background-position:100% 0}45%,100%{background-position:-66.6667% 0}}
 #themeBtn,#adminBtn{padding:8px 10px;border-radius:99px;font-size:13px;white-space:nowrap}
 .ticker{overflow:hidden;background:#0003;font-weight:800;font-size:12px;white-space:nowrap}
-.ticker div{display:inline-flex;animation:tick 22s linear infinite}
-.ticker span{padding:5px 16px}
+.ticker div{display:inline-flex;animation:tick 30s linear infinite;will-change:transform}
+.ticker:active div{animation-play-state:paused}
+.ticker span{flex:none;padding:5px 16px}
 @keyframes tick{to{transform:translateX(-50%)}}
 </style>
 <style>
@@ -401,6 +402,16 @@ function showShop(){if($('shop').hidden)$('adminBtn').click()}
 $('homeBtn').onclick=()=>{showShop();cat='All';$('q').value='';renderShop();scrollTo({top:0,behavior:'smooth'})};
 $('findBtn').onclick=()=>{showShop();scrollTo(0,0);$('q').focus()};
 $('q').oninput=renderShop;
+/* scrolling strip: two equal halves, each wider than the screen, at a steady speed */
+const track=document.querySelector('.ticker div'),group=[...track.children].slice(0,track.children.length/2);
+function loopStrip(){
+ track.replaceChildren(...group.map(n=>n.cloneNode(true)));
+ const one=track.scrollWidth||1,times=Math.max(1,Math.ceil(innerWidth/one)),half=[];
+ for(let i=0;i<times;i++)half.push(...group.map(n=>n.cloneNode(true)));
+ track.replaceChildren(...half,...half.map(n=>n.cloneNode(true)));
+ track.style.animationDuration=(one*times/45)+'s'}
+loopStrip();document.fonts?.ready.then(loopStrip);
+let width=innerWidth;addEventListener('resize',()=>{if(innerWidth!==width){width=innerWidth;loopStrip()}});
 /* each product animates once, when it first comes on screen */
 if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
  const shown=new Set(),name=c=>c.querySelector('h3').textContent;
