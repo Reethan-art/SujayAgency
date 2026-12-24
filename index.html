@@ -236,7 +236,7 @@ header h1{font-size:23px}header small{display:block;font:600 11px "Nunito Sans",
 <label>Combo price ₹<input id="cbPrice" type="number" min="0" step="0.5" required></label>
 <label>Packs ready<input id="cbQty" type="number" min="0" step="1" required></label>
 <div style="align-self:end"><button>Create combo</button></div></form></div>
-<div class="box"><h2>📦 Price &amp; quantity</h2><div id="rows"></div></div>
+<div class="box"><h2>📦 Price &amp; quantity</h2><button class="saveAll" type="button" style="width:100%;margin-top:10px;background:#137a3f;color:#fff">💾 Save all changes</button><div id="rows"></div><button class="saveAll" type="button" style="width:100%;margin-top:10px;background:#137a3f;color:#fff">💾 Save all changes</button></div>
 </main>
 
 <style>
@@ -418,7 +418,7 @@ function renderAdmin(){
    r={node:el('div',{className:'row'},pic(p),name,el('label',{},'Price ₹',price),el('label',{},'Quantity',qty),el('label',{},'Label',tag),save,del),price,qty,tag,name};
    rows.set(p.id,r);$('rows').append(r.node)}
   r.name.textContent=p.name;
-  if(!r.dirty){r.price.value=p.price;r.qty.value=p.qty;r.tag.value=p.tag||''}
+  if(!r.dirty){r.price.value=p.price;r.qty.value=p.qty;r.tag.value=p.tag||'';r.base={price:r.price.value,qty:r.qty.value,tag:r.tag.value}}
  }
  comboChoices();
 }
@@ -552,7 +552,28 @@ $('loginForm').onsubmit=async e=>{e.preventDefault();$('wrong').hidden=true;
  try{if($('user').value.trim().toLowerCase()!=='subash')throw 0;await fa.signInWithEmailAndPassword(auth,ADMIN_EMAIL,$('pass').value);$('login').close();$('pass').value=''}
  catch(err){$('wrong').hidden=false}};
 $('clearHist').replaceWith(Object.assign(twice('Clear all history',async()=>{for(const o of orders.filter(o=>o.status!=='New'))await fs.deleteDoc(fs.doc(store,'orders',o.id));toast('History cleared')}),{id:'clearHist',hidden:true}));
-$('logout').onclick=async()=>{await fa.signOut(auth);history.replaceState(null,'',location.pathname);location.reload()};
+async function saveAll(){
+ const changes=[];
+ for(const [id,r] of rows){if(!r.dirty)continue;
+  const price=Number(r.price.value),qty=Number(r.qty.value),data={};
+  if(r.price.value===''||r.qty.value===''||price<0||qty<0||!Number.isInteger(qty)){r.price.focus();return toast('Check the price and quantity of '+r.name.textContent)}
+  /* write only what you changed, so new orders are not overwritten */
+  if(r.price.value!==r.base.price)data.price=price;if(r.qty.value!==r.base.qty)data.qty=qty;if(r.tag.value!==r.base.tag)data.tag=r.tag.value;
+  changes.push([id,r,data])}
+ if(!changes.length)return toast('Nothing changed yet');
+ const buttons=[...document.querySelectorAll('.saveAll')];buttons.forEach(b=>b.disabled=true);
+ try{const batch=fs.writeBatch(store);let n=0;
+  for(const [id,,data] of changes)if(Object.keys(data).length){batch.update(fs.doc(store,'products',id),data);n++}
+  changes.forEach(([,r])=>r.dirty=false);
+  if(n)await batch.commit();renderAdmin();toast(n+(n===1?' product':' products')+' saved ✔')}
+ catch(e){changes.forEach(([,r])=>r.dirty=true);toast('Could not save. Try again.')}
+ buttons.forEach(b=>b.disabled=false)}
+document.querySelectorAll('.saveAll').forEach(b=>b.onclick=saveAll);
+$('logout').onclick=async()=>{
+ try{await fa.signOut(auth)}catch(e){return toast('Could not log out. Check your internet and try again.')}
+ isAdmin=false;stopOrders?.();orders=[];rows.forEach(r=>r.node.remove());rows.clear();
+ $('orders').replaceChildren();$('history').replaceChildren();$('user').value=$('pass').value='';
+ toggleAdmin(false);try{history.replaceState(null,'',location.pathname)}catch(e){}scrollTo(0,0);toast('Logged out ✔')};
 (async()=>{
  if(!FIREBASE_CONFIG)return;
  const url=n=>`https://www.gstatic.com/firebasejs/13.5.1/firebase-${n}.js`;
