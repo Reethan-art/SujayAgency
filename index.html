@@ -104,8 +104,7 @@ body #q{flex:1 1 0;order:0;width:auto;min-width:0}
 #deal{display:flex;gap:14px;align-items:center;margin:6px 0 14px;padding:14px;border-radius:18px;background:linear-gradient(120deg,#5b1a8e,#d61f69);color:#fff;box-shadow:0 8px 22px #d61f6955}
 body #deal .pic{width:120px;flex:none}
 #deal h3{font-size:19px}#deal p{margin:3px 0;font-weight:800}
-#again{width:100%;margin:0 0 14px;background:var(--card);color:var(--ink);border:2px dashed var(--brand2)}
-#shop.searching #deal,#shop.searching #again{display:none}
+#shop.searching #deal{display:none}
 </style>
 <style>
 #stats h3{margin:16px 0 8px;font-size:17px}
@@ -219,7 +218,6 @@ header h1{font-size:23px}header small{display:block;font:600 11px "Nunito Sans",
 <p id="note" hidden><b>Live prices could not load. Please call 96007 05109 to confirm price and stock.</b></p>
 <div class="chips" id="chips"></div>
 <div id="deal" hidden></div>
-<button id="again" type="button" hidden>🔁 Order my last items again</button>
 <p id="found" role="status" hidden></p>
 <div class="grid" id="grid"></div>
 <style>
@@ -369,8 +367,8 @@ let products=[
 let cat='All',cart={},db=null,assets=null,isAdmin=false;
 try{cart=JSON.parse(localStorage.getItem('sujay-cart'))||{}}catch(e){}
 /* favourites and the last order are remembered on the customer's own phone */
-let favs=new Set(),lastOrder=null;
-try{favs=new Set(JSON.parse(localStorage.getItem('sujay-favs'))||[]);lastOrder=JSON.parse(localStorage.getItem('sujay-last'))}catch(e){}
+let favs=new Set();
+try{favs=new Set(JSON.parse(localStorage.getItem('sujay-favs'))||[])}catch(e){}
 const remember=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const find=id=>products.find(p=>p.id===id);
 let timer;function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,3000)}
@@ -405,7 +403,7 @@ function renderShop(){
  const list=words.length?products.filter(p=>{const t=(p.name+' '+p.cat).toLowerCase(),flat=t.replace(/[^\p{L}\p{N}\p{M}]+/gu,'');return words.every(w=>t.includes(w)||flat.includes(w))}):products.filter(p=>cat==='All'||(cat==='Favourites'?favs.has(p.id):p.cat===cat));
  /* while searching, hide the banner and categories so results show at the top */
  $('shop').classList.toggle('searching',!!words.length);
- $('again').hidden=!lastOrder;renderDeal();
+ renderDeal();
  $('found').hidden=!words.length;$('found').textContent=list.length+(list.length===1?' result':' results')+' for "'+$('q').value.trim()+'"';
  $('grid').replaceChildren(...list.map(p=>el('article',{className:'p'},...(p.tag?[el('span',{className:'tag',textContent:p.tag})]:[]),heart(p),pic(p),el('h3',{className:'pname',textContent:p.name}),
   el('div',{className:'price',textContent:'₹'+p.price}),
@@ -416,11 +414,6 @@ function renderShop(){
 function heart(p){const b=el('button',{type:'button',className:'fav'});
  const show=()=>{const on=favs.has(p.id);b.textContent=on?'❤️':'♡';b.ariaLabel=(on?'Remove from':'Add to')+' favourites';b.setAttribute('aria-pressed',on)};show();
  b.onclick=()=>{favs.has(p.id)?favs.delete(p.id):favs.add(p.id);remember('sujay-favs',[...favs]);if(cat==='Favourites')renderShop();else show()};return b}
-/* order again: adds the last order to the cart, never more than the stock */
-function orderAgain(){let added=0,short=false;
- for(const [id,n] of Object.entries(lastOrder||{})){const p=find(id),take=p?Math.max(0,Math.min(n,p.qty-(cart[id]||0))):0;if(take<n)short=true;if(take){change(id,take);added+=take}}
- if(!added)return toast('Those items are not available now');
- toast(short?'Added what is in stock. Please check your cart.':'Your last order is in the cart ✔');$('cart').showModal()}
 /* deal of the day, set by the owner */
 function renderDeal(){
  const p=products.find(p=>p.dealEnds>Date.now()&&p.qty>0),box=$('deal');box.hidden=!p;
@@ -552,7 +545,6 @@ $('themeBtn').onclick=()=>{theme=themes[(themes.indexOf(theme)+1)%3];try{localSt
 function showShop(){if($('shop').hidden)$('adminBtn').click()}
 $('homeBtn').onclick=()=>{showShop();cat='All';$('q').value='';renderShop();scrollTo({top:0,behavior:'smooth'})};
 $('findBtn').onclick=()=>{showShop();scrollTo(0,0);$('q').focus()};
-$('again').onclick=orderAgain;
 setInterval(renderDeal,1000);
 $('q').oninput=()=>{renderShop();scrollTo(0,0)};
 $('searchForm').onsubmit=e=>{e.preventDefault();if($('shop').hidden)$('adminBtn').click();renderShop();scrollTo(0,0);$('q').value.trim()?$('q').blur():$('q').focus()};
@@ -719,7 +711,7 @@ $('place').onclick=async()=>{
  if(address.length>200)return say('Please shorten your address.');
  if(!fs)return say('The shop is not connected. Please call 96007 05109.');
  $('place').disabled=true;$('place').textContent='Placing order…';say('');$('done').hidden=true;
- try{const o=await placeOrder(name,phone,address);lastOrder={...cart};remember('sujay-last',lastOrder);$('again').hidden=false;cart={};renderCart();say(`✅ Order ${o.no} placed. Total ₹${o.total}`);
+ try{const o=await placeOrder(name,phone,address);cart={};renderCart();say(`✅ Order ${o.no} placed. Total ₹${o.total}`);
   $('done').href='https://wa.me/919600705109?text='+encodeURIComponent(`Order ${o.no} - Sujay Agency\n${o.text}\nTotal: ₹${o.total}\nName: ${name}\nPhone: ${phone}\nAddress: ${address}`);$('done').hidden=false}
  catch(e){say(e.code?'Could not place the order. Please call 96007 05109.':e.message)}
  $('place').disabled=false;$('place').textContent='Place order'};
