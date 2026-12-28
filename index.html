@@ -129,6 +129,23 @@ header .brand{flex:1 1 0;min-width:0}
 .billButtons{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 @media print{body>*:not(#bill){display:none!important}html,body{background:#fff!important}#bill{position:static;color:#000;background:#fff;width:100%;max-width:none;box-shadow:none}.billButtons{display:none}}
 </style>
+<style>
+/* attractive language switch */
+body #langBtn{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:8px;padding:7px 8px 7px 7px;border:2px solid #fff;color:#fff;font-weight:800;font-size:15px;
+ background:linear-gradient(110deg,#5b1a8e,#d61f69,#ff7a1c,#d61f69,#5b1a8e);background-size:300% 100%;box-shadow:0 6px 18px #d61f6966;animation:langFlow 6s ease-in-out infinite alternate;transition:transform .15s}
+#langBtn::before{content:"அ A";display:grid;place-items:center;width:34px;height:30px;border-radius:99px;background:#fff;color:#8f0f33;font-size:12px;white-space:nowrap}
+#langBtn::after{content:"›";font-size:22px;line-height:1;padding-right:6px;animation:langNudge 1.2s ease-in-out infinite}
+body #langBtn:active{transform:scale(.93)}
+@keyframes langFlow{to{background-position:100% 0}}
+@keyframes langNudge{50%{transform:translateX(4px)}}
+</style>
+<style>
+/* language switch sits at the end of the search bar */
+body #searchForm #langBtn{width:auto;flex:none;padding:0 12px;border-radius:12px;font-size:13px;white-space:nowrap}
+body #searchForm #langBtn::before,body #searchForm #langBtn::after{content:none}
+body #searchForm{min-width:0;width:100%}
+@media (max-width:400px){body header h1{font-size:18px}.brand img{width:38px;height:38px}}
+</style>
 </head>
 <body>
 <div id="sky" aria-hidden="true"><b></b><b></b><b></b></div>
@@ -147,6 +164,7 @@ header h1{font-size:23px}header small{display:block;font:600 11px "Nunito Sans",
 <button id="goSearch" aria-label="Search">🔍</button>
 <button id="clearSearch" type="button" aria-label="Delete search text">✕</button>
 <input id="q" type="text" enterkeyhint="search" autocomplete="off" placeholder="Search snacks…" aria-label="Search products">
+<button id="langBtn" type="button" translate="no" aria-label="Change language">தமிழ்</button>
 </form>
 <button id="adminBtn">⚙ Admin</button>
 </div>
@@ -192,7 +210,6 @@ header h1{font-size:23px}header small{display:block;font:600 11px "Nunito Sans",
 .slide .art img+img{margin-left:-46px;transform:rotate(10deg)}
 #dots{display:flex;justify-content:center;gap:6px;padding:8px}#dots button{width:8px;height:8px;padding:0;border-radius:99px;background:var(--line)}#dots button[aria-current=true]{width:22px;background:var(--brand)}
 </style>
-<div style="text-align:right;margin-top:10px"><button id="langBtn" type="button" translate="no">தமிழ்</button></div>
 <div class="slider">
 <div id="slides">
 <div class="slide"><div><h2>Tea-time rusk</h2><p>Crunchy rusk for your chai</p><button class="btn" data-cat="Rusk">Shop rusk</button></div><div class="art" data-img="img/rusk.jpg"></div></div>
@@ -244,6 +261,7 @@ header h1{font-size:23px}header small{display:block;font:600 11px "Nunito Sans",
 </main>
 
 <main class="wrap" id="admin" hidden>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 14px"><h2>Admin</h2><button id="logout" type="button" class="del">🚪 Log out</button></div>
 <style>
 #admin{padding-bottom:40px}.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:14px}
 .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
@@ -258,7 +276,7 @@ header h1{font-size:23px}header small{display:block;font:600 11px "Nunito Sans",
 <div id="tiles"></div><h3>Sales per day (change from the day before)</h3><div id="daily"></div>
 <h3>Sales by product</h3><div class="scroll" id="byProduct"></div>
 <h3>Price changes</h3><div class="scroll" id="prices"></div></div>
-<div class="box"><h2>🧾 Orders</h2><p id="adminState">Loading orders…</p><div id="orders"></div><button id="logout" class="del" style="margin-top:10px">Log out</button></div>
+<div class="box"><h2>🧾 Orders</h2><p id="adminState">Loading orders…</p><div id="orders"></div></div>
 <div class="box"><h2>🗂️ Order history</h2><p id="histState"></p><div id="history"></div><button id="clearHist" class="del" style="margin-top:10px" hidden>Clear all history</button></div>
 <div class="box"><h2>➕ Add new product</h2>
 <form id="add" class="form">
