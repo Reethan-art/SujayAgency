@@ -97,6 +97,38 @@ body #q{flex:1 1 0;order:0;width:auto;min-width:0}
 #shop.searching .slider,#shop.searching .chips{display:none}
 #found{width:fit-content;background:var(--card);border-radius:10px;padding:4px 12px;font-weight:800}
 </style>
+<style>
+.fav{position:absolute;top:14px;right:14px;z-index:2;width:36px;height:36px;padding:0;border-radius:50%;background:#ffffffe6;color:#b3163f;font-size:19px;box-shadow:0 2px 8px #0003;transition:transform .2s}
+.fav[aria-pressed=true]{animation:popfav .35s}
+@keyframes popfav{50%{transform:scale(1.35)}}
+#deal{display:flex;gap:14px;align-items:center;margin:6px 0 14px;padding:14px;border-radius:18px;background:linear-gradient(120deg,#5b1a8e,#d61f69);color:#fff;box-shadow:0 8px 22px #d61f6955}
+body #deal .pic{width:120px;flex:none}
+#deal h3{font-size:19px}#deal p{margin:3px 0;font-weight:800}
+#again{width:100%;margin:0 0 14px;background:var(--card);color:var(--ink);border:2px dashed var(--brand2)}
+#shop.searching #deal,#shop.searching #again{display:none}
+</style>
+<style>
+#stats h3{margin:16px 0 8px;font-size:17px}
+#tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px}
+.tile{border:1px solid var(--line);border-radius:12px;padding:10px}.tile span,.tile small{display:block;color:var(--mute);font-size:12px}.tile b{font-size:22px}
+.day{display:grid;grid-template-columns:86px 1fr auto 74px;gap:8px;align-items:center;padding:4px 0;font-size:13px}
+.day i{display:block;height:14px;background:var(--brand2);border-radius:0 4px 4px 0}
+#stats em{font-style:normal;font-size:12px;font-weight:800;white-space:nowrap}
+#stats em.up{color:var(--ok)}#stats em.down{color:var(--brand2)}
+.scroll{overflow:auto;max-height:320px}
+#stats table{width:100%;border-collapse:collapse;font-size:13px}
+#stats th,#stats td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line)}
+#stats th{color:var(--mute);font-size:12px}
+</style>
+<style>
+header .brand{flex:1 1 0;min-width:0}
+.lowline{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);margin:0;padding:8px 0}.lowline b{color:var(--brand2);white-space:nowrap}
+#langBtn{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:99px}
+#billBody{white-space:pre-line}#billBody h2,#billBody h3{margin:4px 0}#billBody p{margin:6px 0}
+#billBody table{width:100%;border-collapse:collapse;white-space:normal}#billBody td,#billBody th{text-align:left;padding:5px;border-bottom:1px solid var(--line)}
+.billButtons{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+@media print{body>*:not(#bill){display:none!important}html,body{background:#fff!important}#bill{position:static;color:#000;background:#fff;width:100%;max-width:none;box-shadow:none}.billButtons{display:none}}
+</style>
 </head>
 <body>
 <div id="sky" aria-hidden="true"><b></b><b></b><b></b></div>
@@ -160,6 +192,7 @@ header h1{font-size:23px}header small{display:block;font:600 11px "Nunito Sans",
 .slide .art img+img{margin-left:-46px;transform:rotate(10deg)}
 #dots{display:flex;justify-content:center;gap:6px;padding:8px}#dots button{width:8px;height:8px;padding:0;border-radius:99px;background:var(--line)}#dots button[aria-current=true]{width:22px;background:var(--brand)}
 </style>
+<div style="text-align:right;margin-top:10px"><button id="langBtn" type="button" translate="no">தமிழ்</button></div>
 <div class="slider">
 <div id="slides">
 <div class="slide"><div><h2>Tea-time rusk</h2><p>Crunchy rusk for your chai</p><button class="btn" data-cat="Rusk">Shop rusk</button></div><div class="art" data-img="img/rusk.jpg"></div></div>
@@ -168,6 +201,8 @@ header h1{font-size:23px}header small{display:block;font:600 11px "Nunito Sans",
 </div><div id="dots"></div></div>
 <p id="note" hidden><b>Live prices could not load. Please call 96007 05109 to confirm price and stock.</b></p>
 <div class="chips" id="chips"></div>
+<div id="deal" hidden></div>
+<button id="again" type="button" hidden>🔁 Order my last items again</button>
 <p id="found" role="status" hidden></p>
 <div class="grid" id="grid"></div>
 <style>
@@ -218,6 +253,11 @@ header h1{font-size:23px}header small{display:block;font:600 11px "Nunito Sans",
 .del{background:transparent;color:var(--brand2);border:1px solid var(--brand2)}
 @media(max-width:620px){.row{grid-template-columns:1fr 1fr}.row .pic{grid-column:1}.row b{grid-column:2}}
 </style>
+<div class="box"><h2>⚠️ Low stock</h2><label>Warn me when quantity is this or less <input id="lowAt" type="number" min="0" value="5" style="width:80px"></label><div id="low"></div></div>
+<div class="box" id="stats"><h2>📊 Analytics</h2><p>Cancelled orders are not counted. Deleting an order from history also removes it from these figures.</p>
+<div id="tiles"></div><h3>Sales per day (change from the day before)</h3><div id="daily"></div>
+<h3>Sales by product</h3><div class="scroll" id="byProduct"></div>
+<h3>Price changes</h3><div class="scroll" id="prices"></div></div>
 <div class="box"><h2>🧾 Orders</h2><p id="adminState">Loading orders…</p><div id="orders"></div><button id="logout" class="del" style="margin-top:10px">Log out</button></div>
 <div class="box"><h2>🗂️ Order history</h2><p id="histState"></p><div id="history"></div><button id="clearHist" class="del" style="margin-top:10px" hidden>Clear all history</button></div>
 <div class="box"><h2>➕ Add new product</h2>
@@ -230,13 +270,20 @@ header h1{font-size:23px}header small{display:block;font:600 11px "Nunito Sans",
 <label>Photo (optional)<input id="nImg" type="file" accept="image/*"></label>
 <div style="align-self:end"><button>Add product</button></div>
 </form></div>
+<div class="box"><h2>⚡ Deal of the day</h2><p id="dealState"></p><p>The deal highlights a product. To give a discount, change its price below, and change it back afterwards.</p>
+<form id="dealForm" class="form">
+<label>Product<select id="dProd" required></select></label>
+<label>Ends after (hours)<input id="dHours" type="number" min="1" max="72" value="12" required></label>
+<label>Message (optional)<input id="dText" maxlength="60" placeholder="Today only!"></label>
+<div style="align-self:end"><button>Start deal</button></div></form>
+<button id="stopDeal" class="del" type="button" style="margin-top:10px">Stop deal</button></div>
 <div class="box"><h2>🎁 Make a combo pack</h2><p>A combo has its own stock. Selling it does not reduce the single items.</p>
 <form id="combo" class="form">
 <label>First item<select id="c1" required></select></label><label>Second item<select id="c2" required></select></label>
 <label>Combo price ₹<input id="cbPrice" type="number" min="0" step="0.5" required></label>
 <label>Packs ready<input id="cbQty" type="number" min="0" step="1" required></label>
 <div style="align-self:end"><button>Create combo</button></div></form></div>
-<div class="box"><h2>📦 Price &amp; quantity</h2><button class="saveAll" type="button" style="width:100%;margin-top:10px;background:#137a3f;color:#fff">💾 Save all changes</button><div id="rows"></div><button class="saveAll" type="button" style="width:100%;margin-top:10px;background:#137a3f;color:#fff">💾 Save all changes</button></div>
+<div class="box"><h2>📦 Price &amp; quantity</h2><div id="rows"></div><button class="saveAll" type="button" style="width:100%;margin-top:10px;background:#137a3f;color:#fff">💾 Save all changes</button></div>
 </main>
 
 <style>
@@ -278,6 +325,9 @@ dialog input{margin-top:8px}
 <input id="pass" type="password" placeholder="Password" aria-label="Password" autocomplete="current-password" required>
 <p id="wrong" hidden style="color:var(--brand2)"><b>Wrong user name or password.</b></p>
 <button style="width:100%;margin-top:10px">Log in</button></form></dialog>
+<dialog id="bill"><div id="billBody"></div>
+<div class="billButtons"><a id="billSend" class="btn" target="_blank" rel="noopener">💬 Send on WhatsApp</a>
+<button type="button" onclick="window.print()">🖨️ Print / PDF</button><button type="button" onclick="this.closest('dialog').close()">Close</button></div></dialog>
 <div id="toast" role="status" hidden></div>
 
 <script>
@@ -300,6 +350,10 @@ let products=[
  {id:'tomato',name:'Maxvita Tomato Ketchup Chips',cat:'Chips',price:20,qty:50,img:'img/tomato.jpg'}];
 let cat='All',cart={},db=null,assets=null,isAdmin=false;
 try{cart=JSON.parse(localStorage.getItem('sujay-cart'))||{}}catch(e){}
+/* favourites and the last order are remembered on the customer's own phone */
+let favs=new Set(),lastOrder=null;
+try{favs=new Set(JSON.parse(localStorage.getItem('sujay-favs'))||[]);lastOrder=JSON.parse(localStorage.getItem('sujay-last'))}catch(e){}
+const remember=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const find=id=>products.find(p=>p.id===id);
 let timer;function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,3000)}
 
@@ -323,23 +377,43 @@ function pic(p){const d=el('div',{className:'pic'});const src=IMAGES[p.img]||p.a
  if(src){const img=el('img',{src:clean.get(src)||src,alt:p.name,loading:'lazy'});d.append(img);cutout(src,img)}else d.textContent='🍘';return d}
 
 function renderShop(){
- const icons={All:'🛍️',Chips:'🥔',Rusk:'🍞',Biscuits:'🍪',Mixture:'🥨',Sweets:'🍬',Combos:'🎁'};
+ const icons={All:'🛍️',Chips:'🥔',Rusk:'🍞',Biscuits:'🍪',Mixture:'🥨',Sweets:'🍬',Combos:'🎁',Favourites:'❤️'};
  const cats=[...new Set([...Object.keys(icons),...products.map(p=>p.cat)])];if(!cats.includes(cat))cat='All';
- $('chips').replaceChildren(...cats.map(c=>{const first=c==='All'?null:products.find(p=>p.cat===c),icon=el('i');
+ $('chips').replaceChildren(...cats.map(c=>{const first=c==='All'||c==='Favourites'?null:products.find(p=>p.cat===c),icon=el('i');
   if(first)icon.append(pic(first).firstChild||icons[c]||'🍘');else icon.textContent=icons[c]||'🍘';
   const b=el('button',{onclick:()=>{cat=c;renderShop()}},icon,c);b.setAttribute('aria-pressed',c===cat);return b}));
  const q=$('q').value.trim().toLowerCase();
  const words=q.replace(/[^\p{L}\p{N}\p{M}]+/gu,' ').trim().split(' ').filter(Boolean);
- const list=words.length?products.filter(p=>{const t=(p.name+' '+p.cat).toLowerCase(),flat=t.replace(/[^\p{L}\p{N}\p{M}]+/gu,'');return words.every(w=>t.includes(w)||flat.includes(w))}):products.filter(p=>cat==='All'||p.cat===cat);
+ const list=words.length?products.filter(p=>{const t=(p.name+' '+p.cat).toLowerCase(),flat=t.replace(/[^\p{L}\p{N}\p{M}]+/gu,'');return words.every(w=>t.includes(w)||flat.includes(w))}):products.filter(p=>cat==='All'||(cat==='Favourites'?favs.has(p.id):p.cat===cat));
  /* while searching, hide the banner and categories so results show at the top */
  $('shop').classList.toggle('searching',!!words.length);
+ $('again').hidden=!lastOrder;renderDeal();
  $('found').hidden=!words.length;$('found').textContent=list.length+(list.length===1?' result':' results')+' for "'+$('q').value.trim()+'"';
- $('grid').replaceChildren(...list.map(p=>el('article',{className:'p'},...(p.tag?[el('span',{className:'tag',textContent:p.tag})]:[]),pic(p),el('h3',{textContent:p.name}),
+ $('grid').replaceChildren(...list.map(p=>el('article',{className:'p'},...(p.tag?[el('span',{className:'tag',textContent:p.tag})]:[]),heart(p),pic(p),el('h3',{className:'pname',textContent:p.name}),
   el('div',{className:'price',textContent:'₹'+p.price}),
   el('div',{className:'stock'+(p.qty<=5?' low':''),textContent:p.qty<=0?'Out of stock':p.qty<=5?'Only '+p.qty+' left':'In stock: '+p.qty}),
   buyBox(p))));
- if(!list.length)$('grid').append(el('p',{textContent:products.some(p=>cat==='All'||p.cat===cat)?'No products found.':cat+' are coming soon.'}));
+ if(!list.length)$('grid').append(el('p',{textContent:products.some(p=>cat==='All'||p.cat===cat)?'No products found.':cat==='Favourites'?'Tap ♡ on a snack to add it here.':cat+' are coming soon.'}));
 }
+function heart(p){const b=el('button',{type:'button',className:'fav'});
+ const show=()=>{const on=favs.has(p.id);b.textContent=on?'❤️':'♡';b.ariaLabel=(on?'Remove from':'Add to')+' favourites';b.setAttribute('aria-pressed',on)};show();
+ b.onclick=()=>{favs.has(p.id)?favs.delete(p.id):favs.add(p.id);remember('sujay-favs',[...favs]);if(cat==='Favourites')renderShop();else show()};return b}
+/* order again: adds the last order to the cart, never more than the stock */
+function orderAgain(){let added=0,short=false;
+ for(const [id,n] of Object.entries(lastOrder||{})){const p=find(id),take=p?Math.max(0,Math.min(n,p.qty-(cart[id]||0))):0;if(take<n)short=true;if(take){change(id,take);added+=take}}
+ if(!added)return toast('Those items are not available now');
+ toast(short?'Added what is in stock. Please check your cart.':'Your last order is in the cart ✔');$('cart').showModal()}
+/* deal of the day, set by the owner */
+function renderDeal(){
+ const p=products.find(p=>p.dealEnds>Date.now()&&p.qty>0),box=$('deal');box.hidden=!p;
+ if(!p){box.dataset.key='';return}
+ const key=[p.id,p.price,p.dealEnds,p.dealText,p.name,p.qty,p.asset||p.img].join('|');
+ if(box.dataset.key!==key){box.dataset.key=key;
+  box.replaceChildren(pic(p),el('div',{},el('b',{textContent:'⚡ Deal of the day'}),el('h3',{textContent:p.name}),
+   el('p',{textContent:(p.dealText?p.dealText+' · ':'')+'₹'+p.price}),el('p',{id:'left'}),
+   el('button',{type:'button',textContent:'Grab it',onclick:()=>{const before=cart[p.id]||0;change(p.id,1);toast((cart[p.id]||0)>before?p.name+' added to cart':'All stock is already in your cart')}})))}
+ const t=Math.floor((p.dealEnds-Date.now())/1000),two=n=>String(n).padStart(2,'0');
+ $('left').textContent=`⏳ Ends in ${two(Math.floor(t/3600))}:${two(Math.floor(t/60)%60)}:${two(t%60)}`}
 const want={};
 function buyBox(p){
  const left=()=>p.qty-(cart[p.id]||0);
@@ -399,6 +473,23 @@ $('combo').onsubmit=async e=>{e.preventDefault();const a=find($('c1').value),b=f
  try{const short=p=>p.name.replace(/^Maxvita /,'');
   await db.doc('products/c'+Date.now()).set({name:(short(a)+' + '+short(b)).slice(0,60),cat:'Combos',price:Number($('cbPrice').value),qty:Math.floor(Number($('cbQty').value)),tag:'Combo',asset:await comboPhoto(a,b)});
   e.target.reset();toast('Combo added ✔')}catch(err){toast('Could not add the combo')}btn.disabled=false};
+function dealChoices(){
+ const key=products.map(p=>p.id+p.name).join(),sel=$('dProd');
+ if(sel.dataset.key!==key){sel.dataset.key=key;const old=sel.value;sel.replaceChildren(el('option',{value:'',textContent:'Choose'}),...products.map(p=>el('option',{value:p.id,textContent:p.name})));sel.value=find(old)?old:''}
+ const d=products.find(p=>p.dealEnds>Date.now());
+ $('dealState').textContent=d?`Running: ${d.name}, until ${new Date(d.dealEnds).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'})}${d.qty>0?'':' (hidden: out of stock)'}`:'No deal is running.'}
+/* only one deal at a time: starting one clears the others */
+async function setDeal(id,data){const batch=fs.writeBatch(store);
+ for(const p of products)if(p.dealEnds&&p.id!==id)batch.update(fs.doc(store,'products',p.id),{dealEnds:0,dealText:''});
+ if(id)batch.update(fs.doc(store,'products',id),data);await batch.commit()}
+$('dealForm').onsubmit=async e=>{e.preventDefault();const id=$('dProd').value,h=Number($('dHours').value);if(!find(id))return toast('Choose a product');
+ try{await setDeal(id,{dealEnds:Date.now()+h*3600000,dealText:$('dText').value.trim()});toast('Deal started ✔')}catch(err){toast('Could not start the deal')}};
+$('stopDeal').onclick=async()=>{try{await setDeal();toast('Deal stopped')}catch(err){toast('Could not stop the deal')}};
+function renderLow(){
+ const at=Number($('lowAt').value)||0,list=products.filter(p=>p.qty<=at).sort((a,b)=>a.qty-b.qty);
+ $('low').replaceChildren(...(list.length?list.map(p=>el('p',{className:'lowline'},el('span',{textContent:p.name}),el('b',{textContent:p.qty<=0?'Out of stock':p.qty+' left'}))):[el('p',{textContent:'✅ Nothing is running low.'})]))}
+try{const v=localStorage.getItem('sujay-low');if(v!==null)$('lowAt').value=v}catch(e){}
+$('lowAt').oninput=()=>{remember('sujay-low',$('lowAt').value);renderLow()};
 function renderAdmin(){
  for(const [id,r] of rows)if(!find(id)){r.node.remove();rows.delete(id)}
  for(const p of products){
@@ -411,7 +502,7 @@ function renderAdmin(){
     const pr=Number(price.value),qt=Number(qty.value);
     if(price.value===''||qty.value===''||pr<0||qt<0||!Number.isInteger(qt))return toast('Enter a correct price and quantity');
     const {id:_,...data}=find(p.id);
-    try{await db.doc('products/'+p.id).set({...data,price:pr,qty:qt,tag:tag.value});r.dirty=false;toast('Saved ✔')}catch(e){toast('Could not save')}}});
+    try{await db.doc('products/'+p.id).set({...data,price:pr,qty:qt,tag:tag.value,...priceChange(data,pr)});r.dirty=false;toast('Saved ✔')}catch(e){toast('Could not save')}}});
    let armed;const del=el('button',{className:'del',textContent:'Delete',onclick:async()=>{
     if(!armed){del.textContent='Tap again';armed=setTimeout(()=>{armed=0;del.textContent='Delete'},3000);return}
     try{await db.doc('products/'+p.id).delete();toast('Deleted')}catch(e){toast('Could not delete')}}});
@@ -420,7 +511,7 @@ function renderAdmin(){
   r.name.textContent=p.name;
   if(!r.dirty){r.price.value=p.price;r.qty.value=p.qty;r.tag.value=p.tag||'';r.base={price:r.price.value,qty:r.qty.value,tag:r.tag.value}}
  }
- comboChoices();
+ comboChoices();dealChoices();renderAnalytics();renderLow();
 }
 function render(){renderShop();renderCart();if(isAdmin)renderAdmin()}
 
@@ -443,6 +534,8 @@ $('themeBtn').onclick=()=>{theme=themes[(themes.indexOf(theme)+1)%3];try{localSt
 function showShop(){if($('shop').hidden)$('adminBtn').click()}
 $('homeBtn').onclick=()=>{showShop();cat='All';$('q').value='';renderShop();scrollTo({top:0,behavior:'smooth'})};
 $('findBtn').onclick=()=>{showShop();scrollTo(0,0);$('q').focus()};
+$('again').onclick=orderAgain;
+setInterval(renderDeal,1000);
 $('q').oninput=()=>{renderShop();scrollTo(0,0)};
 $('searchForm').onsubmit=e=>{e.preventDefault();if($('shop').hidden)$('adminBtn').click();renderShop();scrollTo(0,0);$('q').value.trim()?$('q').blur():$('q').focus()};
 $('clearSearch').onclick=()=>{$('q').value='';renderShop();scrollTo(0,0);$('q').focus()};
@@ -455,6 +548,28 @@ function loopStrip(){
  track.replaceChildren(...half,...half.map(n=>n.cloneNode(true)));
  track.style.animationDuration=(one*times/45)+'s'}
 loopStrip();document.fonts?.ready.then(loopStrip);
+/* Tamil / English: translates the customer side; product names and the admin page stay as typed */
+const TA={'Snacks Shop · Owner: Subash':'ஸ்நாக்ஸ் கடை · உரிமையாளர்: சுபாஷ்','🕙 Open 10 AM to 10 PM':'🕙 காலை 10 – இரவு 10 திறந்திருக்கும்','🛒 Order online':'🛒 ஆன்லைனில் ஆர்டர்','🍘 Crunchy rusk':'🍘 மொறுமொறு ரஸ்க்','🥔 Potato chips':'🥔 உருளை சிப்ஸ்','🎁 Combo packs':'🎁 காம்போ பேக்',
+'Tea-time rusk':'டீ டைம் ரஸ்க்','Crunchy rusk for your chai':'உங்கள் டீக்கு மொறுமொறு ரஸ்க்','Shop rusk':'ரஸ்க் வாங்க','Chips break!':'சிப்ஸ் நேரம்!','Cream & Onion or Tomato Ketchup':'க்ரீம் & ஆனியன் அல்லது டொமேட்டோ','Shop chips':'சிப்ஸ் வாங்க','Easy ordering':'எளிதான ஆர்டர்','Order here or call 96007 05109':'இங்கே ஆர்டர் செய்யுங்கள் அல்லது 96007 05109 அழைக்கவும்','💬 WhatsApp us':'💬 வாட்ஸ்அப் செய்யுங்கள்',
+'All':'அனைத்தும்','Chips':'சிப்ஸ்','Rusk':'ரஸ்க்','Biscuits':'பிஸ்கட்','Mixture':'மிக்சர்','Sweets':'இனிப்புகள்','Combos':'காம்போ','Favourites':'பிடித்தவை',
+'🛒 Add to cart':'🛒 கூடையில் சேர்','Out of stock':'கையிருப்பு இல்லை','New':'புதியது','Best seller':'அதிகம் விற்பவை','Offer':'சலுகை','Combo':'காம்போ',
+'⚡ Deal of the day':'⚡ இன்றைய சலுகை','Grab it':'வாங்குங்கள்','🔁 Order my last items again':'🔁 கடைசி ஆர்டரை மீண்டும் செய்',
+'Why order with us':'ஏன் எங்களிடம் வாங்க வேண்டும்','Live stock':'நேரடி கையிருப்பு','See what is available before you order':'ஆர்டர் செய்யும் முன் இருப்பைப் பாருங்கள்','Clear prices':'தெளிவான விலை','Every price shown on the product':'ஒவ்வொரு பொருளிலும் விலை உள்ளது','Add to cart and place your order':'கூடையில் சேர்த்து ஆர்டர் செய்யுங்கள்','Direct contact':'நேரடி தொடர்பு','Call or message the shop':'கடைக்கு அழைக்கவும் அல்லது செய்தி அனுப்பவும்',
+'A snacks shop run by Subash.':'சுபாஷ் நடத்தும் ஸ்நாக்ஸ் கடை.','Contact':'தொடர்புக்கு','Owner: Subash':'உரிமையாளர்: சுபாஷ்','Opening hours':'கடை நேரம்','🕙 10 AM to 10 PM':'🕙 காலை 10 முதல் இரவு 10 வரை','All snacks':'அனைத்து ஸ்நாக்ஸ்','📞 Call now':'📞 அழைக்க','💬 WhatsApp':'💬 வாட்ஸ்அப்',
+'Home':'முகப்பு','Search':'தேடு','Cart':'கூடை','WhatsApp':'வாட்ஸ்அப்','Search snacks…':'ஸ்நாக்ஸ் தேடுங்கள்…',
+'Your cart':'உங்கள் கூடை','Cart is empty.':'கூடை காலியாக உள்ளது.','Total: ₹':'மொத்தம்: ₹','Your name':'உங்கள் பெயர்','Delivery address':'டெலிவரி முகவரி','Select your city':'உங்கள் ஊரைத் தேர்ந்தெடுக்கவும்','Phone number':'தொலைபேசி எண்','Place order':'ஆர்டர் செய்','Placing order…':'ஆர்டர் செய்யப்படுகிறது…','Send order copy on WhatsApp':'ஆர்டர் நகலை வாட்ஸ்அப்பில் அனுப்பு',
+'No products found.':'பொருட்கள் இல்லை.','Tap ♡ on a snack to add it here.':'இங்கே சேர்க்க ♡ ஐத் தொடவும்.','Enter your name, address, city and phone number.':'பெயர், முகவரி, ஊர், தொலைபேசி எண்ணை உள்ளிடவும்.','Your last order is in the cart ✔':'கடைசி ஆர்டர் கூடையில் உள்ளது ✔','Those items are not available now':'அந்தப் பொருட்கள் இப்போது இல்லை'};
+const RULES=[[/^In stock: (\d+)$/,'இருப்பு: $1'],[/^Only (\d+) left$/,'$1 மட்டுமே உள்ளது'],[/^✓ Added (\d+)$/,'✓ $1 சேர்க்கப்பட்டது'],[/^(.*) added to cart$/,'$1 கூடையில் சேர்ந்தது'],[/^⏳ Ends in (.*)$/,'⏳ முடிய: $1'],[/^(.*) are coming soon\.$/,(m,c)=>(TA[c]||c)+' விரைவில் வரும்.'],[/^(\d+) results? for (.*)$/,'$2 – $1 முடிவுகள்'],[/^✅ Order (\S+) placed\. Total ₹(.*)$/,'✅ ஆர்டர் $1 பதிவானது. மொத்தம் ₹$2']];
+const toTamil=t=>{const k=t.trim();if(!k)return t;if(TA[k])return t.replace(k,()=>TA[k]);for(const [re,to] of RULES)if(re.test(k))return t.replace(k,()=>k.replace(re,to));return t};
+let lang='en';try{if(localStorage.getItem('sujay-lang')==='ta')lang='ta'}catch(e){}
+const skip=n=>n.parentElement?.closest('#admin,#bill,#login,script,style,h3.pname')||(n.parentElement?.tagName==='OPTION'&&n.parentElement.value!=='');
+function translate(root){
+ const walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),nodes=root.nodeType===3?[root]:[];while(walk.nextNode())nodes.push(walk.currentNode);
+ for(const n of nodes){if(skip(n))continue;if(n.nodeValue!==n.out)n.en=n.nodeValue;n.out=lang==='ta'?toTamil(n.en):n.en;if(n.nodeValue!==n.out)n.nodeValue=n.out}
+ for(const i of document.querySelectorAll('input[placeholder]:not(#admin input):not(#login input)')){i.dataset.en??=i.placeholder;i.placeholder=lang==='ta'?toTamil(i.dataset.en):i.dataset.en}}
+new MutationObserver(list=>{if(lang!=='ta')return;for(const m of list){if(m.type==='characterData')translate(m.target);else m.addedNodes.forEach(translate)}}).observe(document.body,{subtree:true,childList:true,characterData:true});
+function setLang(l){lang=l;try{localStorage.setItem('sujay-lang',l)}catch(e){}document.documentElement.lang=l;$('langBtn').textContent=l==='ta'?'English':'தமிழ்';translate(document.body)}
+$('langBtn').onclick=()=>setLang(lang==='ta'?'en':'ta');setLang(lang);
 let width=innerWidth;addEventListener('resize',()=>{if(innerWidth!==width){width=innerWidth;loopStrip()}});
 /* each product animates once, when it first comes on screen */
 if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
@@ -503,10 +618,55 @@ function twice(label,work,cls='del'){let armed;const b=el('button',{className:cl
   clearTimeout(armed);armed=0;b.disabled=true;try{await work()}catch(e){toast('Could not do that. Try again.')}b.disabled=false;b.textContent=label};
  return b}
 function orderCard(o,...buttons){const {lines,total}=orderSummary(o),when=o.created?.toDate?.().toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'});
+ if(o.status!=='Cancelled')buttons.unshift(el('button',{type:'button',textContent:'🧾 Bill',onclick:()=>showBill(o)}));
  return el('div',{style:'border-bottom:1px solid var(--line);padding:10px 0;white-space:pre-line'},
-  el('b',{textContent:`${o.id.slice(0,6).toUpperCase()} · ${o.name} · ${o.phone} · ₹${total} · ${o.status}`}),
+  el('b',{textContent:`${orderCode(o)} · ${o.name} · ${o.phone} · ₹${total} · ${o.status}`}),
   el('div',{textContent:(when?when+'\n':'')+o.address+'\n'+lines}),el('div',{style:'display:flex;gap:8px;margin-top:6px;white-space:normal'},...buttons))}
+const priceChange=(p,to)=>p&&p.price!==to?{priceLog:[...(p.priceLog||[]),{t:Date.now(),from:p.price,to}].slice(-30)}:{};
+const dayKey=t=>new Date(t).toLocaleDateString('en-CA');
+const dayName=t=>new Date(t).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});
+const rupees=n=>'₹'+(Math.round(n*100)/100).toLocaleString('en-IN');
+const diff=n=>n>0?'▲ '+rupees(n):n<0?'▼ '+rupees(-n):'– same';
+function table(head,body){return el('table',{},el('thead',{},el('tr',{},...head.map(h=>el('th',{textContent:h})))),el('tbody',{},...body.map(r=>el('tr',{},...r.map(c=>el('td',{},c))))))}
+function renderAnalytics(){
+ const days=[...Array(8)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-i);return{t:d.getTime(),key:dayKey(d),sales:0,orders:0,items:0}});
+ const byDay=Object.fromEntries(days.map(d=>[d.key,d])),sold=new Map();
+ const row=name=>{if(!sold.has(name))sold.set(name,{today:0,week:0,sales:0});return sold.get(name)};
+ products.forEach(p=>row(p.name));
+ for(const o of orders){if(o.status==='Cancelled')continue;
+  const day=byDay[dayKey(o.created?.toDate?.()||Date.now())];if(!day)continue;
+  const {lines,total}=orderSummary(o);day.sales+=Number(total)||0;day.orders++;
+  if(day===days[7])continue; /* the 8th day is only for comparing */
+  for(const line of String(lines).split('\n')){const m=line.match(/^(.*) x (\d+) = ₹([\d.]+)$/);if(!m)continue;
+   const r=row(m[1]),n=Number(m[2]);day.items+=n;r.week+=n;r.sales+=Number(m[3]);if(day===days[0])r.today+=n}}
+ const week=days.slice(0,7),max=Math.max(1,...week.map(d=>d.sales));
+ const tile=(label,value,note)=>el('div',{className:'tile'},el('span',{textContent:label}),el('b',{textContent:value}),el('small',{textContent:note}));
+ $('tiles').replaceChildren(
+  tile('Sales today',rupees(days[0].sales),diff(days[0].sales-days[1].sales)+' vs yesterday'),
+  tile('Orders today',String(days[0].orders),days[0].items+' items'),
+  tile('Last 7 days',rupees(week.reduce((t,d)=>t+d.sales,0)),week.reduce((t,d)=>t+d.orders,0)+' orders'));
+ $('daily').replaceChildren(...week.map((d,i)=>{const change=d.sales-days[i+1].sales,bar=el('i');bar.style.width=(d.sales/max*100)+'%';
+  return el('div',{className:'day',title:`${d.orders} orders, ${d.items} items`},el('span',{textContent:dayName(d.t)}),el('div',{},bar),el('b',{textContent:rupees(d.sales)}),
+   el('em',{className:change>0?'up':change<0?'down':'',textContent:diff(change)}))}));
+ $('byProduct').replaceChildren(table(['Product','Today','7 days','Sales','Stock'],[...sold].sort((a,b)=>b[1].week-a[1].week).map(([name,r])=>[name,r.today,r.week,rupees(r.sales),products.find(p=>p.name===name)?.qty??'–'])));
+ const changes=products.flatMap(p=>(p.priceLog||[]).map(c=>({...c,name:p.name}))).sort((a,b)=>b.t-a.t).slice(0,40);
+ $('prices').replaceChildren(changes.length?table(['Date','Product','Old → New','Difference'],changes.map(c=>[dayName(c.t),c.name,rupees(c.from)+' → '+rupees(c.to),
+  el('em',{className:c.to>c.from?'rise':'fall',textContent:diff(c.to-c.from)})])):el('p',{textContent:'No price changes recorded yet. Changes are recorded from now on.'}))}
+/* orders are numbered SA-001, SA-002…; older ones keep their random code */
+const orderNo=n=>'SA-'+String(n).padStart(3,'0');
+const orderCode=o=>o.no?orderNo(o.no):o.id.slice(0,6).toUpperCase();
+function showBill(o){
+ const {lines,total}=orderSummary(o),code=orderCode(o),date=new Date(o.created?.toDate?.()||Date.now()).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+ const items=String(lines).split('\n').map(l=>{const m=l.match(/^(.*) x (\d+) = ₹([\d.]+)$/);return m?[m[1],m[2],'₹'+m[3]]:[l,'','']});
+ $('billBody').replaceChildren(el('h2',{textContent:'Sujay Agency'}),el('p',{textContent:'Owner: Subash · 96007 05109'}),
+  el('p',{textContent:`Bill ${code} · ${date}\n${o.name} · ${o.phone}\n${o.address}`}),
+  table(['Item','Qty','Amount'],items),el('h3',{textContent:'Total: ₹'+total}),el('p',{textContent:'Thank you! 🙏'}));
+ const text=`*Sujay Agency*\n96007 05109\nBill ${code} · ${date}\nCustomer: ${o.name}\n\n${lines}\n\n*Total: ₹${total}*\nThank you! 🙏`;
+ const digits=String(o.phone).replace(/\D/g,'');
+ $('billSend').href='https://wa.me/'+(digits.length===10?'91'+digits:digits)+'?text='+encodeURIComponent(text);
+ $('bill').showModal()}
 function showOrders(){
+ renderAnalytics();
  const active=orders.filter(o=>o.status==='New'),past=orders.filter(o=>o.status!=='New');
  $('adminState').textContent=active.length?'Newest first. Cancel puts the stock back.':'No new orders.';
  $('orders').replaceChildren(...active.map(o=>orderCard(o,
@@ -523,6 +683,7 @@ const cancelOrder=(id,summary)=>fs.runTransaction(store,async tx=>{
 async function placeOrder(name,phone,address){
  const ref=fs.doc(fs.collection(store,'orders')),wanted={...cart};
  return fs.runTransaction(store,async tx=>{
+  const counter=fs.doc(store,'counters','orders'),last=await tx.get(counter),no=(last.exists()?last.data().n:0)+1;
   const lines=[],updates=[],items={};let total=0;
   for(const id in wanted){const s=await tx.get(fs.doc(store,'products',id)),p=s.data(),n=wanted[id];
    if(!p)throw new Error('An item is no longer available.');
@@ -531,15 +692,16 @@ async function placeOrder(name,phone,address){
   if(!lines.length)throw new Error('Your cart is empty.');
   if(lines.length>10)throw new Error('Please order up to 10 different items at a time.');
   for(const [r,qty] of updates)tx.update(r,{qty,lastOrder:ref.id});
-  tx.set(ref,{name,phone,address,items,status:'New',created:fs.serverTimestamp()});
-  return{no:ref.id.slice(0,6).toUpperCase(),total,text:lines.join('\n')}})}
+  tx.set(counter,{n:no,lastOrder:ref.id});
+  tx.set(ref,{no,name,phone,address,items,status:'New',created:fs.serverTimestamp()});
+  return{no:orderNo(no),total,text:lines.join('\n')}})}
 $('place').onclick=async()=>{
  const name=$('cName').value.trim(),phone=$('cPhone').value.replace(/\D/g,''),street=$('cAddr').value.trim(),city=$('cCity').value,address=street+', '+city;
  if(!name||phone.length<10||phone.length>12||!street||!city)return say('Enter your name, address, city and phone number.');
  if(address.length>200)return say('Please shorten your address.');
  if(!fs)return say('The shop is not connected. Please call 96007 05109.');
  $('place').disabled=true;$('place').textContent='Placing order…';say('');$('done').hidden=true;
- try{const o=await placeOrder(name,phone,address);cart={};renderCart();say(`✅ Order ${o.no} placed. Total ₹${o.total}`);
+ try{const o=await placeOrder(name,phone,address);lastOrder={...cart};remember('sujay-last',lastOrder);$('again').hidden=false;cart={};renderCart();say(`✅ Order ${o.no} placed. Total ₹${o.total}`);
   $('done').href='https://wa.me/919600705109?text='+encodeURIComponent(`Order ${o.no} - Sujay Agency\n${o.text}\nTotal: ₹${o.total}\nName: ${name}\nPhone: ${phone}\nAddress: ${address}`);$('done').hidden=false}
  catch(e){say(e.code?'Could not place the order. Please call 96007 05109.':e.message)}
  $('place').disabled=false;$('place').textContent='Place order'};
@@ -563,7 +725,7 @@ async function saveAll(){
  if(!changes.length)return toast('Nothing changed yet');
  const buttons=[...document.querySelectorAll('.saveAll')];buttons.forEach(b=>b.disabled=true);
  try{const batch=fs.writeBatch(store);let n=0;
-  for(const [id,,data] of changes)if(Object.keys(data).length){batch.update(fs.doc(store,'products',id),data);n++}
+  for(const [id,,data] of changes)if(Object.keys(data).length){batch.update(fs.doc(store,'products',id),{...data,...('price' in data?priceChange(find(id),data.price):{})});n++}
   changes.forEach(([,r])=>r.dirty=false);
   if(n)await batch.commit();renderAdmin();toast(n+(n===1?' product':' products')+' saved ✔')}
  catch(e){changes.forEach(([,r])=>r.dirty=true);toast('Could not save. Try again.')}
@@ -591,7 +753,7 @@ $('logout').onclick=async()=>{
   try{ /* first login: put the four starting products into the database */
    if((await fs.getDocs(fs.collection(store,'products'))).empty)for(const {id,...v} of DEFAULTS)await fs.setDoc(fs.doc(store,'products',id),v);
   }catch(e){toast('Database refused. Check the Firestore rules.')}
-  stopOrders=fs.onSnapshot(fs.query(fs.collection(store,'orders'),fs.orderBy('created','desc'),fs.limit(200)),
+  stopOrders=fs.onSnapshot(fs.query(fs.collection(store,'orders'),fs.orderBy('created','desc'),fs.limit(1000)),
    s=>{orders=s.docs.map(d=>({...d.data(),id:d.id}));showOrders()},()=>{$('adminState').textContent='Could not load orders.'});
   renderAdmin();toggleAdmin(true)});
 })();
