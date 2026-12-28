@@ -145,6 +145,11 @@ body #searchForm #langBtn::before,body #searchForm #langBtn::after{content:none}
 body #searchForm{min-width:0;width:100%}
 @media (max-width:400px){body header h1{font-size:18px}.brand img{width:38px;height:38px}}
 </style>
+<style>
+.catGroup{border:1px solid var(--line);border-radius:12px;overflow:auto;margin-bottom:10px}
+.catGroup h4{display:flex;justify-content:space-between;gap:10px;margin:0;padding:9px 10px;background:var(--line);font-size:15px}
+.catGroup td,.catGroup th{width:13%}.catGroup td:first-child,.catGroup th:first-child{width:48%}
+</style>
 </head>
 <body>
 <div id="sky" aria-hidden="true"><b></b><b></b><b></b></div>
@@ -272,14 +277,14 @@ header h1{font-size:23px}header small{display:block;font:600 11px "Nunito Sans",
 <div class="box"><h2>⚠️ Low stock</h2><label>Warn me when quantity is this or less <input id="lowAt" type="number" min="0" value="5" style="width:80px"></label><div id="low"></div></div>
 <div class="box" id="stats"><h2>📊 Analytics</h2><p>Cancelled orders are not counted. Deleting an order from history also removes it from these figures.</p>
 <div id="tiles"></div><h3>Sales per day (change from the day before)</h3><div id="daily"></div>
-<h3>Sales by product</h3><div class="scroll" id="byProduct"></div>
+<h3>Sales by product</h3><div id="byProduct"></div>
 <h3>Price changes</h3><div class="scroll" id="prices"></div></div>
 <div class="box"><h2>🧾 Orders</h2><p id="adminState">Loading orders…</p><div id="orders"></div></div>
 <div class="box"><h2>🗂️ Order history</h2><p id="histState"></p><div id="history"></div><button id="clearHist" class="del" style="margin-top:10px" hidden>Clear all history</button></div>
 <div class="box"><h2>➕ Add new product</h2>
 <form id="add" class="form">
 <label>Name<input id="nName" required maxlength="60"></label>
-<label>Category<input id="nCat" required maxlength="30" placeholder="Chips, Rusk, Sweets"></label>
+<label>Category<input id="nCat" required maxlength="30" list="catList" placeholder="Choose or type"><datalist id="catList"><option value="Chips"></option><option value="Rusk"></option><option value="Biscuits"></option><option value="Mixture"></option><option value="Sweets"></option><option value="Drinks"></option></datalist></label>
 <label>Price ₹<input id="nPrice" type="number" min="0" step="0.5" required></label>
 <label>Quantity<input id="nQty" type="number" min="0" step="1" required></label>
 <label>Label<select id="nTag"><option value="">No label</option><option value="New">New</option><option value="Best seller">Best seller</option><option value="Offer">Offer</option><option value="10% off">10% off</option><option value="Combo">Combo</option></select></label>
@@ -393,7 +398,7 @@ function pic(p){const d=el('div',{className:'pic'});const src=IMAGES[p.img]||p.a
  if(src){const img=el('img',{src:clean.get(src)||src,alt:p.name,loading:'lazy'});d.append(img);cutout(src,img)}else d.textContent='🍘';return d}
 
 function renderShop(){
- const icons={All:'🛍️',Chips:'🥔',Rusk:'🍞',Biscuits:'🍪',Mixture:'🥨',Sweets:'🍬',Combos:'🎁',Favourites:'❤️'};
+ const icons={All:'🛍️',Chips:'🥔',Rusk:'🍞',Biscuits:'🍪',Mixture:'🥨',Sweets:'🍬',Drinks:'🥤',Combos:'🎁',Favourites:'❤️'};
  const cats=[...new Set([...Object.keys(icons),...products.map(p=>p.cat)])];if(!cats.includes(cat))cat='All';
  $('chips').replaceChildren(...cats.map(c=>{const first=c==='All'||c==='Favourites'?null:products.find(p=>p.cat===c),icon=el('i');
   if(first)icon.append(pic(first).firstChild||icons[c]||'🍘');else icon.textContent=icons[c]||'🍘';
@@ -561,7 +566,7 @@ loopStrip();document.fonts?.ready.then(loopStrip);
 /* Tamil / English: translates the customer side; product names and the admin page stay as typed */
 const TA={'Snacks Shop · Owner: Subash':'ஸ்நாக்ஸ் கடை · உரிமையாளர்: சுபாஷ்','🕙 Open 10 AM to 10 PM':'🕙 காலை 10 – இரவு 10 திறந்திருக்கும்','🛒 Order online':'🛒 ஆன்லைனில் ஆர்டர்','🍘 Crunchy rusk':'🍘 மொறுமொறு ரஸ்க்','🥔 Potato chips':'🥔 உருளை சிப்ஸ்','🎁 Combo packs':'🎁 காம்போ பேக்',
 'Tea-time rusk':'டீ டைம் ரஸ்க்','Crunchy rusk for your chai':'உங்கள் டீக்கு மொறுமொறு ரஸ்க்','Shop rusk':'ரஸ்க் வாங்க','Chips break!':'சிப்ஸ் நேரம்!','Cream & Onion or Tomato Ketchup':'க்ரீம் & ஆனியன் அல்லது டொமேட்டோ','Shop chips':'சிப்ஸ் வாங்க','Easy ordering':'எளிதான ஆர்டர்','Order here or call 96007 05109':'இங்கே ஆர்டர் செய்யுங்கள் அல்லது 96007 05109 அழைக்கவும்','💬 WhatsApp us':'💬 வாட்ஸ்அப் செய்யுங்கள்',
-'All':'அனைத்தும்','Chips':'சிப்ஸ்','Rusk':'ரஸ்க்','Biscuits':'பிஸ்கட்','Mixture':'மிக்சர்','Sweets':'இனிப்புகள்','Combos':'காம்போ','Favourites':'பிடித்தவை',
+'All':'அனைத்தும்','Chips':'சிப்ஸ்','Rusk':'ரஸ்க்','Biscuits':'பிஸ்கட்','Mixture':'மிக்சர்','Sweets':'இனிப்புகள்','Drinks':'குளிர்பானங்கள்','Combos':'காம்போ','Favourites':'பிடித்தவை',
 '🛒 Add to cart':'🛒 கூடையில் சேர்','Out of stock':'கையிருப்பு இல்லை','New':'புதியது','Best seller':'அதிகம் விற்பவை','Offer':'சலுகை','Combo':'காம்போ',
 '⚡ Deal of the day':'⚡ இன்றைய சலுகை','Grab it':'வாங்குங்கள்','🔁 Order my last items again':'🔁 கடைசி ஆர்டரை மீண்டும் செய்',
 'Why order with us':'ஏன் எங்களிடம் வாங்க வேண்டும்','Live stock':'நேரடி கையிருப்பு','See what is available before you order':'ஆர்டர் செய்யும் முன் இருப்பைப் பாருங்கள்','Clear prices':'தெளிவான விலை','Every price shown on the product':'ஒவ்வொரு பொருளிலும் விலை உள்ளது','Add to cart and place your order':'கூடையில் சேர்த்து ஆர்டர் செய்யுங்கள்','Direct contact':'நேரடி தொடர்பு','Call or message the shop':'கடைக்கு அழைக்கவும் அல்லது செய்தி அனுப்பவும்',
@@ -658,7 +663,13 @@ function renderAnalytics(){
  $('daily').replaceChildren(...week.map((d,i)=>{const change=d.sales-days[i+1].sales,bar=el('i');bar.style.width=(d.sales/max*100)+'%';
   return el('div',{className:'day',title:`${d.orders} orders, ${d.items} items`},el('span',{textContent:dayName(d.t)}),el('div',{},bar),el('b',{textContent:rupees(d.sales)}),
    el('em',{className:change>0?'up':change<0?'down':'',textContent:diff(change)}))}));
- $('byProduct').replaceChildren(table(['Product','Today','7 days','Sales','Stock'],[...sold].sort((a,b)=>b[1].week-a[1].week).map(([name,r])=>[name,r.today,r.week,rupees(r.sales),products.find(p=>p.name===name)?.qty??'–'])));
+ /* sales grouped by category: Chips, Drinks, Sweets… */
+ const groups=new Map();
+ for(const [name,r] of sold){const p=products.find(p=>p.name===name),raw=String(p?.cat||'Other').trim()||'Other',cat=raw[0].toUpperCase()+raw.slice(1).toLowerCase();
+  if(!groups.has(cat))groups.set(cat,{today:0,week:0,sales:0,list:[]});const g=groups.get(cat);g.today+=r.today;g.week+=r.week;g.sales+=r.sales;g.list.push([name,r,p])}
+ $('byProduct').replaceChildren(...[...groups].sort((a,b)=>b[1].sales-a[1].sales||a[0].localeCompare(b[0])).map(([cat,g])=>el('div',{className:'catGroup'},
+  el('h4',{},el('span',{textContent:cat}),el('span',{textContent:`${g.week} sold · ${rupees(g.sales)}`})),
+  table(['Product','Today','7 days','Sales','Stock'],g.list.sort((a,b)=>b[1].week-a[1].week).map(([name,r,p])=>[name,r.today,r.week,rupees(r.sales),p?.qty??'–'])))));
  const changes=products.flatMap(p=>(p.priceLog||[]).map(c=>({...c,name:p.name}))).sort((a,b)=>b.t-a.t).slice(0,40);
  $('prices').replaceChildren(changes.length?table(['Date','Product','Old → New','Difference'],changes.map(c=>[dayName(c.t),c.name,rupees(c.from)+' → '+rupees(c.to),
   el('em',{className:c.to>c.from?'rise':'fall',textContent:diff(c.to-c.from)})])):el('p',{textContent:'No price changes recorded yet. Changes are recorded from now on.'}))}
