@@ -150,6 +150,10 @@ body #searchForm{min-width:0;width:100%}
 .catGroup h4{display:flex;justify-content:space-between;gap:10px;margin:0;padding:9px 10px;background:var(--line);font-size:15px}
 .catGroup td,.catGroup th{width:13%}.catGroup td:first-child,.catGroup th:first-child{width:48%}
 </style>
+<style>
+.add.no{animation:nope .4s}
+@keyframes nope{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+</style>
 </head>
 <body>
 <div id="sky" aria-hidden="true"><b></b><b></b><b></b></div>
@@ -438,11 +442,13 @@ function buyBox(p){
  const left=()=>p.qty-(cart[p.id]||0);
  const input=el('input',{type:'number',className:'qin',min:1,max:p.qty,step:1,inputMode:'numeric',value:want[p.id]||1,disabled:p.qty<=0,ariaLabel:'Quantity of '+p.name});
  const set=n=>{n=Math.max(1,Math.min(Math.floor(n)||1,Math.max(1,p.qty)));input.value=want[p.id]=n};
- input.oninput=()=>want[p.id]=input.value;input.onchange=()=>set(input.value);input.onfocus=()=>input.select();
+ input.oninput=()=>want[p.id]=input.value;input.onchange=()=>{input.value=want[p.id]=Math.max(1,Math.floor(Number(input.value))||1)};input.onfocus=()=>input.select();
  const step=(t,d,label)=>el('button',{type:'button',textContent:t,ariaLabel:label,disabled:p.qty<=0,onclick:()=>set(Number(input.value)+d)});
  const add=el('button',{className:'add',textContent:'🛒 Add to cart',disabled:p.qty<=0});
- add.onclick=()=>{set(input.value);const n=Math.min(Number(input.value),left());
-  if(n<=0)return toast('All '+p.qty+' in stock are already in your cart');
+ add.onclick=()=>{const n=Math.max(1,Math.floor(Number(input.value))||1);
+  /* more than the stock: add nothing and say why */
+  if(n>left()){add.classList.remove('no');void add.offsetWidth;add.classList.add('no');
+   return toast(left()<=0?'All '+p.qty+' in stock are already in your cart':'Only '+left()+' more available. Nothing was added.')}
   change(p.id,n);fly(add.closest('.p'));
   add.textContent='✓ Added '+n;add.classList.add('done');clearTimeout(add.t);add.t=setTimeout(()=>{add.textContent='🛒 Add to cart';add.classList.remove('done')},1400);
   toast(n+' × '+p.name+' added to cart');delete want[p.id];input.value=1};
@@ -577,7 +583,7 @@ const TA={'Snacks Shop · Owner: Subash':'ஸ்நாக்ஸ் கடை · 
 'Home':'முகப்பு','Search':'தேடு','Cart':'கூடை','WhatsApp':'வாட்ஸ்அப்','Search snacks…':'ஸ்நாக்ஸ் தேடுங்கள்…',
 'Your cart':'உங்கள் கூடை','Cart is empty.':'கூடை காலியாக உள்ளது.','Total: ₹':'மொத்தம்: ₹','Your name':'உங்கள் பெயர்','Delivery address':'டெலிவரி முகவரி','Select your city':'உங்கள் ஊரைத் தேர்ந்தெடுக்கவும்','Phone number':'தொலைபேசி எண்','Place order':'ஆர்டர் செய்','Placing order…':'ஆர்டர் செய்யப்படுகிறது…','Send order copy on WhatsApp':'ஆர்டர் நகலை வாட்ஸ்அப்பில் அனுப்பு',
 'No products found.':'பொருட்கள் இல்லை.','Tap ♡ on a snack to add it here.':'இங்கே சேர்க்க ♡ ஐத் தொடவும்.','Enter your name, address, city and phone number.':'பெயர், முகவரி, ஊர், தொலைபேசி எண்ணை உள்ளிடவும்.','Your last order is in the cart ✔':'கடைசி ஆர்டர் கூடையில் உள்ளது ✔','Those items are not available now':'அந்தப் பொருட்கள் இப்போது இல்லை'};
-const RULES=[[/^In stock: (\d+)$/,'இருப்பு: $1'],[/^Only (\d+) left$/,'$1 மட்டுமே உள்ளது'],[/^✓ Added (\d+)$/,'✓ $1 சேர்க்கப்பட்டது'],[/^(.*) added to cart$/,'$1 கூடையில் சேர்ந்தது'],[/^⏳ Ends in (.*)$/,'⏳ முடிய: $1'],[/^(.*) are coming soon\.$/,(m,c)=>(TA[c]||c)+' விரைவில் வரும்.'],[/^(\d+) results? for (.*)$/,'$2 – $1 முடிவுகள்'],[/^✅ Order (\S+) placed\. Total ₹(.*)$/,'✅ ஆர்டர் $1 பதிவானது. மொத்தம் ₹$2']];
+const RULES=[[/^Only (\d+) more available\. Nothing was added\.$/,'இன்னும் $1 மட்டுமே உள்ளது. எதுவும் சேர்க்கப்படவில்லை.'],[/^All (\d+) in stock are already in your cart$/,'இருப்பில் உள்ள $1 ஏற்கனவே உங்கள் கூடையில் உள்ளது'],[/^In stock: (\d+)$/,'இருப்பு: $1'],[/^Only (\d+) left$/,'$1 மட்டுமே உள்ளது'],[/^✓ Added (\d+)$/,'✓ $1 சேர்க்கப்பட்டது'],[/^(.*) added to cart$/,'$1 கூடையில் சேர்ந்தது'],[/^⏳ Ends in (.*)$/,'⏳ முடிய: $1'],[/^(.*) are coming soon\.$/,(m,c)=>(TA[c]||c)+' விரைவில் வரும்.'],[/^(\d+) results? for (.*)$/,'$2 – $1 முடிவுகள்'],[/^✅ Order (\S+) placed\. Total ₹(.*)$/,'✅ ஆர்டர் $1 பதிவானது. மொத்தம் ₹$2']];
 const toTamil=t=>{const k=t.trim();if(!k)return t;if(TA[k])return t.replace(k,()=>TA[k]);for(const [re,to] of RULES)if(re.test(k))return t.replace(k,()=>k.replace(re,to));return t};
 let lang='en';try{if(localStorage.getItem('sujay-lang')==='ta')lang='ta'}catch(e){}
 const skip=n=>n.parentElement?.closest('#admin,#bill,#login,script,style,h3.pname')||(n.parentElement?.tagName==='OPTION'&&n.parentElement.value!=='');
