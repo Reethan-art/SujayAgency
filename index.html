@@ -427,7 +427,10 @@ function renderDeal(){
  if(box.dataset.key!==key){box.dataset.key=key;
   box.replaceChildren(pic(p),el('div',{},el('b',{textContent:'⚡ Deal of the day'}),el('h3',{textContent:p.name}),
    el('p',{textContent:(p.dealText?p.dealText+' · ':'')+'₹'+p.price}),el('p',{id:'left'}),
-   el('button',{type:'button',textContent:'Grab it',onclick:()=>{const before=cart[p.id]||0;change(p.id,1);toast((cart[p.id]||0)>before?p.name+' added to cart':'All stock is already in your cart')}})))}
+   el('button',{type:'button',className:'add',textContent:'Grab it',onclick:e=>{const btn=e.currentTarget,before=cart[p.id]||0;change(p.id,1);
+    if((cart[p.id]||0)<=before)return toast('All stock is already in your cart');
+    fly($('deal'));btn.textContent='✓ Added 1';btn.classList.add('done');clearTimeout(btn.t);btn.t=setTimeout(()=>{btn.textContent='Grab it';btn.classList.remove('done')},1400);
+    toast(p.name+' added to cart')}})))}
  const t=Math.floor((p.dealEnds-Date.now())/1000),two=n=>String(n).padStart(2,'0');
  $('left').textContent=`⏳ Ends in ${two(Math.floor(t/3600))}:${two(Math.floor(t/60)%60)}:${two(t%60)}`}
 const want={};
