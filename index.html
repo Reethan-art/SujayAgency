@@ -154,6 +154,10 @@ body #searchForm{min-width:0;width:100%}
 .add.no{animation:nope .4s}
 @keyframes nope{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
 </style>
+<style>
+/* the Admin / Log out bar stays just under the header while scrolling */
+#adminBar{position:sticky;top:var(--head,120px);z-index:4;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 14px;box-shadow:0 8px 20px #0003}
+</style>
 </head>
 <body>
 <div id="sky" aria-hidden="true"><b></b><b></b><b></b></div>
@@ -268,7 +272,7 @@ header h1{font-size:23px}header small{display:block;font:600 11px "Nunito Sans",
 </main>
 
 <main class="wrap" id="admin" hidden>
-<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 14px"><h2>Admin</h2><button id="logout" type="button" class="del">🚪 Log out</button></div>
+<div id="adminBar"><h2>Admin</h2><button id="logout" type="button" class="del">🚪 Log out</button></div>
 <style>
 #admin{padding-bottom:40px}.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:14px}
 .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
@@ -374,7 +378,8 @@ let products=[
  {id:'cream-onion',name:'Maxvita Cream & Onion Chips',cat:'Chips',price:20,qty:50,img:'img/cream-onion.jpg'},
  {id:'tomato',name:'Maxvita Tomato Ketchup Chips',cat:'Chips',price:20,qty:50,img:'img/tomato.jpg'}];
 let cat='All',cart={},db=null,assets=null,isAdmin=false;
-try{cart=JSON.parse(localStorage.getItem('sujay-cart'))||{}}catch(e){}
+/* the cart lasts only for this visit: closing the page empties it */
+try{localStorage.removeItem('sujay-cart');cart=JSON.parse(sessionStorage.getItem('sujay-cart'))||{}}catch(e){}
 /* favourites and the last order are remembered on the customer's own phone */
 let favs=new Set();
 try{favs=new Set(JSON.parse(localStorage.getItem('sujay-favs'))||[])}catch(e){}
@@ -476,7 +481,7 @@ function renderCart(){
  const text=`New order - Sujay Agency\n${msg.join('\n')}\nTotal: ₹${total}\nName: ${$('cName').value}\nAddress: ${$('cAddr').value}`;
  $('send').href='https://wa.me/919600705109?text='+encodeURIComponent(text);$('send').dataset.text=text;
  $('place').hidden=!count||!FIREBASE_CONFIG;$('send').hidden=$('copy').hidden=!count||!!FIREBASE_CONFIG;
- try{localStorage.setItem('sujay-cart',JSON.stringify(cart))}catch(e){}
+ try{sessionStorage.setItem('sujay-cart',JSON.stringify(cart))}catch(e){}
 }
 
 /* Admin rows are kept and patched, so live updates never wipe what is being typed */
@@ -560,6 +565,11 @@ function showShop(){if($('shop').hidden)$('adminBtn').click()}
 $('homeBtn').onclick=()=>{showShop();cat='All';$('q').value='';renderShop();scrollTo({top:0,behavior:'smooth'})};
 $('findBtn').onclick=()=>{showShop();scrollTo(0,0);$('q').focus()};
 setInterval(renderDeal,1000);
+/* phones often keep pages open, so also empty the cart after 30 minutes away */
+let leftAt=0;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)leftAt=Date.now();else if(leftAt&&Date.now()-leftAt>30*60000){cart={};renderCart()}});
+const head=document.querySelector('header'),fitBar=()=>document.documentElement.style.setProperty('--head',(head.offsetHeight+6)+'px');
+fitBar();'ResizeObserver' in window?new ResizeObserver(fitBar).observe(head):addEventListener('resize',fitBar);
 $('q').oninput=()=>{renderShop();scrollTo(0,0)};
 $('searchForm').onsubmit=e=>{e.preventDefault();if($('shop').hidden)$('adminBtn').click();renderShop();scrollTo(0,0);$('q').value.trim()?$('q').blur():$('q').focus()};
 $('clearSearch').onclick=()=>{$('q').value='';renderShop();scrollTo(0,0);$('q').focus()};
