@@ -233,6 +233,11 @@ dialog[open]{animation:sheet .35s cubic-bezier(.2,.8,.2,1)}
 #adminTabs button:hover{transform:translateY(-3px)}
 #admin .box:not(.off){animation:textUp .45s ease-out}
 </style>
+<style>
+/* Save all stays on screen, just above the bottom menu */
+body #admin .saveAll{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom));z-index:4;box-shadow:0 8px 22px #0005;font-size:16px;padding:13px}
+body #admin .saveAll.waiting{outline:3px solid #e8b54a}
+</style>
 </head>
 <body>
 
@@ -357,6 +362,16 @@ header h1{font-size:23px}header small{display:block;font:600 11px "Nunito Sans",
 .del{background:transparent;color:var(--brand2);border:1px solid var(--brand2)}
 @media(max-width:620px){.row{grid-template-columns:1fr 1fr}.row .pic{grid-column:1}.row b{grid-column:2}}
 </style>
+<div class="box"><h2>Bill details</h2><form id="billForm" novalidate>
+<label>GST registration<select id="bType"><option value="none">Not registered for GST</option><option value="regular">GST registered (regular)</option><option value="composition">GST composition scheme</option></select></label>
+<label id="bGstWrap" hidden>GSTIN<input id="bGstin" maxlength="15" autocapitalize="characters"></label>
+<label>Shop address<input id="bAddr" maxlength="200"></label>
+<label>Terms printed on the bill<input id="bTerms" maxlength="200"></label>
+<div id="bRatesWrap" hidden><p>HSN code and GST % of each product (ask your accountant). Your prices are treated as including GST.</p><div id="bRates"></div></div>
+<button style="width:100%;margin-top:10px">Save bill details</button></form>
+<h3>Your signature</h3><p>Sign with a dark pen on white paper, take a close photo of it and choose it here. Only the admin can see it.</p>
+<img id="signShow" alt="Your signature" hidden style="display:block;max-width:220px;max-height:90px;background:#fff;border-radius:6px;padding:4px;margin-bottom:8px">
+<input id="signFile" type="file" accept="image/*" aria-label="Choose signature photo"> <button type="button" id="signRemove" class="del" hidden>Remove signature</button></div>
 <div class="box"><h2>Shop logo</h2><img class="shoplogo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTAyNCIgaGVpZ2h0PSIxMDI0Ij48cmVjdCB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCIgcng9IjI0IiBmaWxsPSIjNmQwZjJiIi8+PGNpcmNsZSBjeD0iNjAiIGN5PSI2MCIgcj0iNDUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2U4YjU0YSIgc3Ryb2tlLXdpZHRoPSIzIi8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTU1IDQ3Yy01LTgtMjMtNy0yMyA0IDAgMTIgMjQgNyAyNCAyMCAwIDEyLTE5IDEzLTI1IDQiLz48cGF0aCBkPSJNNjMgNzdMNzYgNDNsMTMgMzRNNjggNjZoMTYiLz48L2c+PC9zdmc+" alt="Current logo" width="88" style="border-radius:16px">
 <p>Changes the logo on the shop header, products, footer, bills and browser tab. A square picture looks best.</p>
 <label class="btn">Change logo<input id="logoFile" type="file" accept="image/*" hidden></label> <button id="logoReset" type="button" class="del">Use original logo</button></div>
@@ -432,9 +447,41 @@ dialog input{margin-top:8px}
 <input id="pass" type="password" placeholder="Password" aria-label="Password" autocomplete="current-password" required>
 <p id="wrong" hidden style="color:var(--brand2)"><b>Wrong user name or password.</b></p>
 <button style="width:100%;margin-top:10px">Log in</button></form></dialog>
+<style>
+body #bill{width:min(780px,96vw);max-height:92vh;overflow:auto;background:#fff;color:#1d1d1f;padding:18px}
+body #billBody{white-space:normal;font-size:13px;line-height:1.45}
+body #billBody p{margin:2px 0;white-space:pre-line}
+body #billBody h2{margin:0;font-size:20px;color:#6d0f2b;text-align:left}
+body #billBody h3{margin:0;font-size:18px;letter-spacing:1px;color:#6d0f2b}
+body #billBody h4{margin:0 0 3px;font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:#6d0f2b}
+.invTop{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;border-bottom:3px solid #6d0f2b;padding-bottom:10px}
+.invTop>div{flex:1;min-width:180px}.invTop h3{margin-left:auto!important}
+.invMeta{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:10px 0}
+.invMeta div{background:#f7f1f3;border-radius:6px;padding:6px 8px}.invMeta span{display:block;font-size:11px;color:#666}
+.invParties,.invFoot{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.invBox{border:1px solid #ddd;border-radius:6px;padding:8px;overflow-wrap:anywhere}
+.invScroll{overflow-x:auto}
+body #billBody table{width:100%;border-collapse:collapse;font-size:12px}
+body #billBody th{background:#6d0f2b;color:#fff;font-weight:600}
+body #billBody th,body #billBody td{padding:6px 5px;border:1px solid #ddd;text-align:right;white-space:nowrap}
+body #billBody th:nth-child(-n+2),body #billBody td:nth-child(-n+2){text-align:left}
+body #billBody td:nth-child(2){white-space:normal;min-width:90px}
+.invSum{margin:8px 0 0 auto;max-width:280px}.invSum div{display:flex;justify-content:space-between;padding:3px 8px}
+.invSum div:last-child{background:#6d0f2b;color:#fff;border-radius:6px;font-size:15px;padding:7px 8px}
+.invSign{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;min-height:90px;padding:8px}
+.invSign img{max-width:180px;max-height:60px}
+.invSign p:last-child{border-top:1px solid #555;padding-top:3px!important}
+.invThanks{text-align:center;color:#6d0f2b;font-weight:600}
+.invWarn{background:#fff3cd;color:#6b4e00;border-radius:6px;padding:8px}
+.rateRow{display:grid;grid-template-columns:1fr 100px 80px;gap:6px;align-items:center;margin-top:6px}.rateRow input{min-width:0;width:100%;margin:0}
+@media (max-width:480px){.invParties,.invFoot{grid-template-columns:1fr}.rateRow{grid-template-columns:1fr 1fr}.rateRow span{grid-column:1/-1}}
+@page{margin:10mm}
+@media print{#bill::backdrop{background:transparent}html:root,html:root body{background:#fff!important}html,body{height:auto!important;min-height:0!important}body::before,body::after{display:none!important}body #bill{position:static;width:100%;max-width:none;max-height:none;overflow:visible;padding:0;margin:0;animation:none;border-radius:0}.invWarn{display:none}
+ .invScroll{overflow:visible}.invParties,.invFoot{grid-template-columns:1fr 1fr}body #billBody table{font-size:10.5px}#billBody *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
 <dialog id="bill"><div id="billBody"></div>
 <div class="billButtons"><a id="billSend" class="btn" target="_blank" rel="noopener">Send on WhatsApp</a>
-<button type="button" onclick="window.print()">Print / PDF</button><button type="button" onclick="this.closest('dialog').close()">Close</button></div></dialog>
+<button type="button" onclick="window.print()">Print / PDF</button><button type="button" id="billEdit">Edit GST and signature</button><button type="button" onclick="this.closest('dialog').close()">Close</button></div></dialog>
 <div id="toast" role="status" hidden></div>
 
 <script>
@@ -628,7 +675,7 @@ function renderAdmin(){
   r.name.textContent=p.name;
   if(!r.dirty){r.price.value=p.price;r.qty.value=p.qty;r.tag.value=p.tag||'';r.base={price:r.price.value,qty:r.qty.value,tag:r.tag.value}}
  }
- comboChoices();dealChoices();renderAnalytics();renderLow();
+ comboChoices();dealChoices();renderAnalytics();renderLow();countChanges();
 }
 function render(){renderShop();renderCart();if(isAdmin)renderAdmin()}
 
@@ -662,13 +709,13 @@ setLogo(savedLogo);
 /* any picture becomes a small square logo, keeping see-through areas */
 async function logoFile(file){const im=await createImageBitmap(file),c=el('canvas',{width:256,height:256}),k=Math.min(256/im.width,256/im.height);
  c.getContext('2d').drawImage(im,(256-im.width*k)/2,(256-im.height*k)/2,im.width*k,im.height*k);return c.toDataURL('image/png')}
-async function saveLogo(logo){await fs.setDoc(fs.doc(store,'products','_settings'),{logo});setLogo(logo)}
+async function saveLogo(logo){await fs.setDoc(fs.doc(store,'products','_settings'),{logo},{merge:true});setLogo(logo)}
 $('logoFile').onchange=async e=>{const file=e.target.files[0];if(!file)return;
  try{await saveLogo(await logoFile(file));toast('Logo changed everywhere ✔')}catch(err){toast('Could not change the logo. Try a smaller PNG or JPG.')}e.target.value=''};
 $('logoReset').onclick=async()=>{try{await saveLogo('');toast('Original logo is back ✔')}catch(err){toast('Could not change the logo')}};
 /* the admin page shows one block at a time */
 const BLOCKS=[['Orders','New orders and history',['Orders','Order history']],['Products','Price, stock and new items',['Price','Add new product']],
- ['Offers','Deal of the day and combos',['Deal of the day','Make a combo']],['Reports','Sales and low stock',['Analytics','Low stock']],['Settings','Shop logo',['Shop logo']]];
+ ['Offers','Deal of the day and combos',['Deal of the day','Make a combo']],['Reports','Sales and low stock',['Analytics','Low stock']],['Settings','Logo and bill details',['Shop logo','Bill details']]];
 const boxes=[...document.querySelectorAll('#admin .box')],tabs=el('div',{id:'adminTabs',role:'tablist'});
 const inBlock=(box,titles)=>titles.some(t=>box.querySelector('h2').textContent.trim().startsWith(t));
 function openBlock(i){boxes.forEach(b=>b.classList.toggle('off',!inBlock(b,BLOCKS[i][2])));[...tabs.children].forEach((t,j)=>t.setAttribute('aria-selected',i===j))}
@@ -676,6 +723,7 @@ BLOCKS.forEach(([title,note,titles],i)=>{tabs.append(el('button',{type:'button',
  /* keep the boxes in the same order as the block lists them */
  titles.forEach(t=>boxes.filter(b=>inBlock(b,[t])).forEach(b=>$('admin').append(b)))});
 $('adminBar').after(tabs);openBlock(0);
+$('billEdit').onclick=()=>{$('bill').close();openBlock(4);$('billForm').scrollIntoView({block:'center'})};
 /* motion: sections rise into view, the banner in view animates, buttons ripple */
 if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
  const rise=new IntersectionObserver(list=>list.forEach(e=>{if(e.isIntersecting){e.target.classList.add('seen');rise.unobserve(e.target)}}),{threshold:.12});
@@ -811,22 +859,98 @@ function renderAnalytics(){
 /* orders are numbered SA-001, SA-002…; older ones keep their random code */
 const orderNo=n=>'SA-'+String(n).padStart(3,'0');
 const orderCode=o=>o.no?orderNo(o.no):o.id.slice(0,6).toUpperCase();
+/* bill details the owner fills in Settings; kept beside the logo in products/_settings */
+let billCfg={};
+const DEF_TERMS='Goods once sold will not be taken back. Please check your items on delivery.';
+const inr=n=>Number(n).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+function inWords(n){const a=' One Two Three Four Five Six Seven Eight Nine Ten Eleven Twelve Thirteen Fourteen Fifteen Sixteen Seventeen Eighteen Nineteen'.split(' '),
+  t='  Twenty Thirty Forty Fifty Sixty Seventy Eighty Ninety'.split(' '),
+  two=x=>x<20?a[x]:t[x/10|0]+(x%10?' '+a[x%10]:''),
+  w=x=>[[1e7,'Crore'],[1e5,'Lakh'],[1e3,'Thousand'],[100,'Hundred']].reduce((out,[v,name])=>{if(x>=v){out+=w(x/v|0)+' '+name+' ';x%=v}return out},'')+two(x),
+  all=Math.round(n*100),r=all/100|0,p=all%100;
+ return'Rupees '+(w(r).trim()||'Zero')+(p?' and '+two(p)+' Paise':'')+' Only'}
+/* works out every number on the bill; shop prices already include GST */
+function billData(o,cfg){
+ const {lines,total}=orderSummary(o),ids=Object.keys(o.items||{}),rows=String(lines).split('\n').map(l=>{const m=l.match(/^(.*) x (\d+) = ₹([\d.]+)$/);
+  const name=m?m[1]:l,id=ids.find(k=>find(k)?.name===name)||(ids.includes(name)?name:'');
+  return{name,qty:m?+m[2]:0,amount:m?+m[3]:0,...(cfg.rates?.[id]||{})}});
+ const missing=cfg.type==='regular'?rows.filter(r=>!r.hsn||r.gst===undefined||r.gst==='').map(r=>r.name):[];
+ const tax=cfg.type==='regular'&&!missing.length;let taxable=0,half=0;
+ rows.forEach(r=>{const paise=Math.round(r.amount*100),each=tax?Math.round((paise-paise*100/(100+ +r.gst))/2):0;
+  r.cgst=each/100;r.taxable=(paise-2*each)/100;r.rate=r.qty?r.taxable/r.qty:0;taxable+=paise-2*each;half+=each});
+ return{rows,total:+total,tax,missing,taxable:taxable/100,cgst:half/100}}
 function showBill(o){
- const {lines,total}=orderSummary(o),code=orderCode(o),date=new Date(o.created?.toDate?.()||Date.now()).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
- const items=String(lines).split('\n').map(l=>{const m=l.match(/^(.*) x (\d+) = ₹([\d.]+)$/);return m?[m[1],m[2],'₹'+m[3]]:[l,'','']});
- $('billBody').replaceChildren(el('img',{className:'shoplogo',src:currentLogo,alt:'',width:64}),el('h2',{textContent:'Sujay Agency'}),el('p',{textContent:'Owner: Subash · 96007 05109'}),
-  el('p',{textContent:`Bill ${code} · ${date}\n${o.name} · ${o.phone}\n${o.address}`}),
-  table(['Item','Qty','Amount'],items),el('h3',{textContent:'Total: ₹'+total}),el('p',{textContent:'Thank you! '}));
- const text=`*Sujay Agency*\n96007 05109\nBill ${code} · ${date}\nCustomer: ${o.name}\n\n${lines}\n\n*Total: ₹${total}*\nThank you! `;
+ const cfg=o.bill||billCfg,d=billData(o,cfg),code=orderCode(o),made=new Date(o.created?.toDate?.()||Date.now()),
+  date=made.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}),
+  composition=cfg.type==='composition',title=d.tax?'TAX INVOICE':composition?'BILL OF SUPPLY':'INVOICE',
+  gstin=(d.tax||composition)&&cfg.gstin,city=String(o.address).split(',').pop().trim();
+ const block=(head,...text)=>el('div',{className:'invBox'},el('h4',{textContent:head}),...text.filter(Boolean).map(t=>el('p',{textContent:t})));
+ const pair=(k,v)=>el('div',{},el('span',{textContent:k}),el('b',{textContent:v}));
+ const head=['#','Item',...(d.tax?['HSN','Qty','Rate','Taxable','CGST','SGST']:['Qty','Rate']),'Total'];
+ const body=d.rows.map((r,i)=>[i+1,r.name,...(d.tax?[r.hsn,r.qty,inr(r.rate),inr(r.taxable),`${inr(r.cgst)} (${r.gst/2}%)`,`${inr(r.cgst)} (${r.gst/2}%)`]:[r.qty,inr(r.rate)]),inr(r.amount)]);
+ const sums=[...(d.tax?[['Taxable value',d.taxable],['CGST',d.cgst],['SGST',d.cgst]]:[]),['Grand Total',d.total]];
+ const t=table(head,body);t.className=d.tax?'gst':'';
+ $('billBody').replaceChildren(
+  ...(d.missing.length?[el('p',{className:'invWarn',textContent:'GST not shown. In Settings → Bill details, enter HSN and GST % for: '+d.missing.join(', ')})]:[]),
+  el('div',{className:'invTop'},el('img',{className:'shoplogo',src:currentLogo,alt:'',width:60}),
+   el('div',{},el('h2',{textContent:'Sujay Agency'}),...[cfg.address,'Owner: Subash · Phone: 96007 05109',gstin&&'GSTIN: '+gstin].filter(Boolean).map(x=>el('p',{textContent:x}))),
+   el('h3',{textContent:title})),
+  el('div',{className:'invMeta'},pair('Invoice No.',code),pair('Invoice Date',date),pair('Due Date',date),pair(o.status==='New'?'Amount Due':'Bill Amount','₹'+inr(d.total))),
+  el('div',{className:'invParties'},block('Bill To',o.name,'Phone: '+o.phone,o.address),block('Ship To',o.name,o.address,`Place of Supply: ${city}, Tamil Nadu (33)`)),
+  el('div',{className:'invScroll'},t),
+  el('div',{className:'invSum'},...sums.map(([k,v])=>pair(k,'₹'+inr(v)))),
+  el('p',{className:'invWords',textContent:'Amount in words: '+inWords(d.total)}),
+  el('div',{className:'invFoot'},block('Terms & Conditions',cfg.terms||DEF_TERMS,d.tax&&'Tax payable on reverse charge: No',
+     composition&&'Composition taxable person, not eligible to collect tax on supplies.'),
+   el('div',{className:'invSign'},el('p',{textContent:'For Sujay Agency'}),...(signature?[el('img',{src:signature,alt:'Signature'})]:[]),el('p',{textContent:'Authorised Signatory'}))),
+  el('p',{className:'invThanks',textContent:'Thank you for your order!'}));
+ const text=[`*Sujay Agency*`,cfg.address,'96007 05109',gstin&&'GSTIN: '+gstin,'',`*${title}* ${code}`,'Date: '+date,`Bill To: ${o.name}, ${o.address}`,'',
+  ...d.rows.map(r=>`${r.name} x ${r.qty} = ₹${inr(r.amount)}`),'',...(d.tax?[`Taxable value: ₹${inr(d.taxable)}`,`CGST: ₹${inr(d.cgst)}`,`SGST: ₹${inr(d.cgst)}`]:[]),`*Grand Total: ₹${inr(d.total)}*`,'Thank you!'].filter(x=>x||x==='').join('\n');
  const digits=String(o.phone).replace(/\D/g,'');
  $('billSend').href='https://wa.me/'+(digits.length===10?'91'+digits:digits)+'?text='+encodeURIComponent(text);
- $('bill').showModal()}
+ $('bill').showModal();$('bill').scrollTop=0}
+/* the signature is kept apart in private/bill, which only the admin can read */
+let signature='';
+function setSign(x){signature=x;$('signShow').hidden=$('signRemove').hidden=!x;if(x)$('signShow').src=x;else $('signShow').removeAttribute('src')}
+/* shrink the photo and make the white paper see-through */
+async function signImage(file){const im=await createImageBitmap(file),k=Math.min(1,600/im.width,300/im.height),
+ c=el('canvas',{width:Math.round(im.width*k),height:Math.round(im.height*k)}),x=c.getContext('2d');
+ x.drawImage(im,0,0,c.width,c.height);const d=x.getImageData(0,0,c.width,c.height),p=d.data;
+ let paper=0;for(let i=0;i<p.length;i+=4)paper=Math.max(paper,(p[i]+p[i+1]+p[i+2])/3);
+ let x1=c.width,y1=c.height,x2=0,y2=0;
+ for(let i=0;i<p.length;i+=4){if((p[i]+p[i+1]+p[i+2])/3>paper*.7)p[i+3]=0;
+  if(p[i+3]>20){const n=i/4,px=n%c.width,py=n/c.width|0;x1=Math.min(x1,px);x2=Math.max(x2,px);y1=Math.min(y1,py);y2=Math.max(y2,py)}}
+ if(x2<=x1||y2<=y1)throw new Error('blank');
+ x.putImageData(d,0,0);const out=el('canvas',{width:x2-x1+1,height:y2-y1+1});out.getContext('2d').drawImage(c,-x1,-y1);return out.toDataURL('image/png')}
+async function saveSign(sign){await fs.setDoc(fs.doc(store,'private','bill'),{sign});setSign(sign)}
+$('signFile').onchange=async e=>{const file=e.target.files[0];if(!file)return;
+ try{await saveSign(await signImage(file));toast('Signature saved ✔')}catch(err){toast(err.message==='blank'?'No signature found in that photo':'Could not save. Update the Firestore rules, then try again.')}e.target.value=''};
+$('signRemove').onclick=async()=>{try{await saveSign('');toast('Signature removed')}catch(err){toast('Could not remove it')}};
+/* the Bill details form in Settings; not redrawn while the owner is typing */
+let billDirty=false;
+function fillBillForm(){
+ if(billDirty)return;
+ $('bType').value=billCfg.type||'none';$('bGstin').value=billCfg.gstin||'';$('bAddr').value=billCfg.address||'';$('bTerms').value=billCfg.terms||DEF_TERMS;
+ $('bRates').replaceChildren(...products.map(p=>{const r=billCfg.rates?.[p.id]||{};
+  return el('div',{className:'rateRow'},el('span',{textContent:p.name}),
+   el('input',{value:r.hsn||'',placeholder:'HSN code',inputMode:'numeric',maxLength:8,ariaLabel:'HSN code for '+p.name}),
+   el('input',{value:r.gst??'',placeholder:'GST %',type:'number',min:0,max:40,step:'any',ariaLabel:'GST percent for '+p.name}))}));
+ [...$('bRates').children].forEach((row,i)=>row.dataset.id=products[i].id);showGstFields()}
+function showGstFields(){const t=$('bType').value;$('bGstWrap').hidden=t==='none';$('bRatesWrap').hidden=t!=='regular'}
+$('billForm').oninput=()=>{billDirty=true;showGstFields()};
+$('billForm').onsubmit=async e=>{e.preventDefault();
+ const type=$('bType').value,gstin=$('bGstin').value.trim().toUpperCase(),address=$('bAddr').value.trim();
+ if(type!=='none'&&!/^\d{2}[A-Z0-9]{13}$/.test(gstin))return toast('GSTIN must be 15 letters and numbers');
+ if(type!=='none'&&!address)return toast('Enter the shop address');
+ const rates={};[...$('bRates').children].forEach(row=>{const [hsn,gst]=row.querySelectorAll('input');rates[row.dataset.id]={hsn:hsn.value.trim(),gst:gst.value===''?'':+gst.value}});
+ const bill={type,gstin,address,terms:$('bTerms').value.trim(),rates};
+ try{await fs.setDoc(fs.doc(store,'products','_settings'),{bill},{merge:true});billCfg=bill;billDirty=false;fillBillForm();toast('Bill details saved ✔')}catch(err){toast('Could not save. Try again.')}};
 function showOrders(){
  renderAnalytics();
  const active=orders.filter(o=>o.status==='New'),past=orders.filter(o=>o.status!=='New');
  $('adminState').textContent=active.length?'Newest first. Cancel puts the stock back.':'No new orders.';
  $('orders').replaceChildren(...active.map(o=>orderCard(o,
-  twice('Delivered',async()=>{await fs.updateDoc(fs.doc(store,'orders',o.id),{status:'Delivered',...orderSummary(o)});toast('Moved to history')},''),
+  twice('Delivered',async()=>{await fs.updateDoc(fs.doc(store,'orders',o.id),{status:'Delivered',...orderSummary(o),...(billCfg.type&&billCfg.type!=='none'&&!billData(o,billCfg).missing.length?{bill:billCfg}:{})});toast('Moved to history')},''),
   twice('Cancel order',async()=>{await cancelOrder(o.id,orderSummary(o));toast('Cancelled and moved to history')}))));
  $('histState').textContent=past.length?'Delivered and cancelled orders. Deleting does not change stock.':'No history yet.';
  $('history').replaceChildren(...past.map(o=>orderCard(o,twice('Delete',async()=>{await fs.deleteDoc(fs.doc(store,'orders',o.id));toast('Deleted from history')}))));
@@ -870,6 +994,10 @@ $('loginForm').onsubmit=async e=>{e.preventDefault();$('wrong').hidden=true;
  try{if($('user').value.trim().toLowerCase()!=='subash')throw 0;await fa.signInWithEmailAndPassword(auth,ADMIN_EMAIL,$('pass').value);$('login').close();$('pass').value=''}
  catch(err){$('wrong').hidden=false}};
 $('clearHist').replaceWith(Object.assign(twice('Clear all history',async()=>{for(const o of orders.filter(o=>o.status!=='New'))await fs.deleteDoc(fs.doc(store,'orders',o.id));toast('History cleared')}),{id:'clearHist',hidden:true}));
+/* the button says how many products are waiting to be saved */
+function countChanges(){const n=[...rows.values()].filter(r=>r.dirty).length,b=document.querySelector('.saveAll');
+ b.textContent=n?`Save all changes (${n})`:'Save all changes';b.classList.toggle('waiting',n>0)}
+$('rows').addEventListener('input',countChanges);$('rows').addEventListener('change',countChanges);
 async function saveAll(){
  const changes=[];
  for(const [id,r] of rows){if(!r.dirty)continue;
@@ -885,7 +1013,7 @@ async function saveAll(){
   changes.forEach(([,r])=>r.dirty=false);
   if(n)await batch.commit();renderAdmin();toast(n+(n===1?' product':' products')+' saved ✔')}
  catch(e){changes.forEach(([,r])=>r.dirty=true);toast('Could not save. Try again.')}
- buttons.forEach(b=>b.disabled=false)}
+ buttons.forEach(b=>b.disabled=false);countChanges()}
 document.querySelectorAll('.saveAll').forEach(b=>b.onclick=saveAll);
 $('logout').onclick=async()=>{
  try{await fa.signOut(auth)}catch(e){return toast('Could not log out. Check your internet and try again.')}
@@ -903,10 +1031,11 @@ $('logout').onclick=async()=>{
  assets={upload:blob=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok({id:r.result});r.onerror=no;r.readAsDataURL(blob)})};
  fs.onSnapshot(fs.collection(store,'products'),s=>{
   if(!s.docs.length&&!isAdmin)return;
-  setLogo(s.docs.find(d=>d.id==='_settings')?.data().logo||'');
-  products=s.docs.filter(d=>d.id!=='_settings').map(d=>({...d.data(),id:d.id}));$('note').hidden=true;refresh()},()=>{$('note').hidden=false});
+  const cfg=s.docs.find(d=>d.id==='_settings')?.data()||{};setLogo(cfg.logo||'');billCfg=cfg.bill||{};
+  products=s.docs.filter(d=>d.id!=='_settings').map(d=>({...d.data(),id:d.id}));$('note').hidden=true;refresh();fillBillForm()},()=>{$('note').hidden=false});
  fa.onAuthStateChanged(auth,async user=>{
-  isAdmin=user?.email===ADMIN_EMAIL;stopOrders?.();if(!isAdmin)return;
+  isAdmin=user?.email===ADMIN_EMAIL;stopOrders?.();if(!isAdmin)return setSign('');
+  fs.getDoc(fs.doc(store,'private','bill')).then(d=>setSign(d.data()?.sign||'')).catch(()=>{});
   try{ /* first login: put the four starting products into the database */
    if((await fs.getDocs(fs.collection(store,'products'))).empty)for(const {id,...v} of DEFAULTS)await fs.setDoc(fs.doc(store,'products',id),v);
   }catch(e){toast('Database refused. Check the Firestore rules.')}
